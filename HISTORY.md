@@ -39,6 +39,7 @@ Changes to JGraphT in each version:
     - Fixed `BoundedPrunedYenKShortestPath` to preserve edge-distinct paths (contributed by Parijat Biswas)
     - Fixed `RadixSort` to correctly handle negative numbers (contributed by Harsh)
     - Updated `GEXFExporter` to version 1.3 (contributed by Yash Chauhan)
+    - Added `getDistanceAndPredecessorMap` to `SingleSourcePaths` interface (contributed by Kayokoi Zhang)
 
 - **version 1.5.3** (10-Apr-2026)
     - Updated dependencies (contributed by Joris Kinable and Dimitrios Michail)
