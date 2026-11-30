@@ -22,7 +22,6 @@ import org.jgrapht.GraphTests;
 import org.jgrapht.alg.interfaces.ShortestPathAlgorithm;
 import org.jgrapht.alg.shortestpath.BFSShortestPath;
 import org.jgrapht.alg.shortestpath.DijkstraShortestPath;
-import org.jgrapht.alg.shortestpath.TreeSingleSourcePathsImpl;
 import org.jgrapht.alg.util.Pair;
 import org.jgrapht.graph.AsUnweightedGraph;
 
@@ -140,7 +139,7 @@ public class EgonetGraphGenerator<V, E> implements GraphGenerator<V, E, V>
             alg = new DijkstraShortestPath<>(graph, radius);
         }
 
-        Map<V, Pair<Double, E>> searchMap = ((TreeSingleSourcePathsImpl<V, E>) alg.getPaths(ego)).getDistanceAndPredecessorMap();
+        Map<V, Pair<Double, E>> searchMap = alg.getPaths(ego).getDistanceAndPredecessorMap();
         for(V v : searchMap.keySet())
         {
             target.addVertex(v);

@@ -18,6 +18,7 @@
 package org.jgrapht.alg.shortestpath;
 
 import org.jgrapht.*;
+import org.jgrapht.alg.interfaces.ShortestPathAlgorithm.*;
 import org.jgrapht.alg.util.*;
 import org.jgrapht.graph.*;
 import org.jheaps.*;
@@ -366,8 +367,7 @@ public class YenShortestPathIterator<V, E> implements Iterator<GraphPath<V, E>>
             new MaskSubgraph<>(graph, maskedVertices::contains, maskedEdges::contains);
         Graph<V, E> reversedMaskedGraph = new EdgeReversedGraph<>(maskSubgraph);
         DijkstraShortestPath<V, E> shortestPath = new DijkstraShortestPath<>(reversedMaskedGraph);
-        TreeSingleSourcePathsImpl<V, E> singleSourcePaths =
-            (TreeSingleSourcePathsImpl<V, E>) shortestPath.getPaths(sink);
+        SingleSourcePaths<V, E> singleSourcePaths = shortestPath.getPaths(sink);
         Map<V, Pair<Double, E>> distanceAndPredecessorMap =
             new HashMap<>(singleSourcePaths.getDistanceAndPredecessorMap());
         YenShortestPathsTree customTree = new YenShortestPathsTree(
