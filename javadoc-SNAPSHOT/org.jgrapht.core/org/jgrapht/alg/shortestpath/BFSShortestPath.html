@@ -171,7 +171,10 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(org.jgrapht.Graph)" class="member-name-link">BFSShortestPath</a><wbr>(<a href="../../Graph.html" title="interface in org.jgrapht">Graph</a>&lt;<a href="BFSShortestPath.html" title="type parameter in BFSShortestPath">V</a>,<wbr><a href="BFSShortestPath.html" title="type parameter in BFSShortestPath">E</a>&gt;&nbsp;graph)</code></div>
-<div class="col-last even-row-color">
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(org.jgrapht.Graph,double)" class="member-name-link">BFSShortestPath</a><wbr>(<a href="../../Graph.html" title="interface in org.jgrapht">Graph</a>&lt;<a href="BFSShortestPath.html" title="type parameter in BFSShortestPath">V</a>,<wbr><a href="BFSShortestPath.html" title="type parameter in BFSShortestPath">E</a>&gt;&nbsp;graph,
+ double&nbsp;radius)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Construct a new instance.</div>
 </div>
 </div>
@@ -297,14 +300,22 @@ E&gt;&nbsp;<a href="../../GraphPath.html" title="interface in org.jgrapht">Graph
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(org.jgrapht.Graph)">
+<section class="detail" id="&lt;init&gt;(org.jgrapht.Graph,double)">
 <h3>BFSShortestPath</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">BFSShortestPath</span><wbr><span class="parameters">(<a href="../../Graph.html" title="interface in org.jgrapht">Graph</a>&lt;<a href="BFSShortestPath.html" title="type parameter in BFSShortestPath">V</a>,<wbr><a href="BFSShortestPath.html" title="type parameter in BFSShortestPath">E</a>&gt;&nbsp;graph)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">BFSShortestPath</span><wbr><span class="parameters">(<a href="../../Graph.html" title="interface in org.jgrapht">Graph</a>&lt;<a href="BFSShortestPath.html" title="type parameter in BFSShortestPath">V</a>,<wbr><a href="BFSShortestPath.html" title="type parameter in BFSShortestPath">E</a>&gt;&nbsp;graph,
+ double&nbsp;radius)</span></div>
 <div class="block">Construct a new instance.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>graph</code> - the input graph</dd>
+<dd><code>radius</code> - limit on path length, or Double.POSITIVE_INFINITY for unbounded search</dd>
 </dl>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(org.jgrapht.Graph)">
+<h3>BFSShortestPath</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">BFSShortestPath</span><wbr><span class="parameters">(<a href="../../Graph.html" title="interface in org.jgrapht">Graph</a>&lt;<a href="BFSShortestPath.html" title="type parameter in BFSShortestPath">V</a>,<wbr><a href="BFSShortestPath.html" title="type parameter in BFSShortestPath">E</a>&gt;&nbsp;graph)</span></div>
 </section>
 </li>
 </ul>
