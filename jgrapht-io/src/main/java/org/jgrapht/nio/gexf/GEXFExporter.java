@@ -36,8 +36,7 @@ import java.util.function.*;
  * <p>
  * For a description of the format see <a href="https://gephi.org/gexf/format/schema.html">
  * https://gephi.org/gexf/format/schema.html</a>. A nice primer for the format is located at
- * <a href=
- * "https://gephi.org/gexf/1.2draft/gexf-12draft-primer.pdf">https://gephi.org/gexf/1.2draft/gexf-12draft-primer.pdf</a>.
+ * <a href="https://gexf.net/primer.html">https://gexf.net/primer.html</a>.
  * </p>
  *
  * @param <V> the graph vertex type
@@ -368,9 +367,9 @@ public class GEXFExporter<V, E> extends BaseExporter<V, E> implements GraphExpor
         AttributesImpl attr = new AttributesImpl();
         attr.addAttribute(
             "", "", "xsi:schemaLocation", "CDATA",
-            "http://www.gexf.net/1.2draft http://www.gexf.net/1.2draft/gexf.xsd");
-        attr.addAttribute("", "", "version", "CDATA", "1.2");
-        handler.startElement("http://www.gexf.net/1.2draft", "", "gexf", attr);
+            "http://gexf.net/1.3 http://gexf.net/1.3/gexf.xsd");
+        attr.addAttribute("", "", "version", "CDATA", "1.3");
+        handler.startElement("http://gexf.net/1.3", "", "gexf", attr);
     }
 
     private void writeMeta(TransformerHandler handler)

@@ -52,9 +52,9 @@ public class GEXFExporterTest
         String output =
         // @formatter:off
                 "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + NL
-                + "<gexf xmlns=\"http://www.gexf.net/1.2draft\" "
-                + "      version=\"1.2\" "
-                + "      xsi:schemaLocation=\"http://www.gexf.net/1.2draft http://www.gexf.net/1.2draft/gexf.xsd\" "
+                + "<gexf xmlns=\"http://gexf.net/1.3\" "
+                + "      version=\"1.3\" "
+                + "      xsi:schemaLocation=\"http://gexf.net/1.3 http://gexf.net/1.3/gexf.xsd\" "
                 + "      xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">" + NL
                 + "<meta>" + NL
                 + "  <creator>The JGraphT Library</creator>" + NL
@@ -150,9 +150,9 @@ public class GEXFExporterTest
         String output =
         // @formatter:off
                 "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + NL
-                + "<gexf xmlns=\"http://www.gexf.net/1.2draft\" "
-                + "      version=\"1.2\" "
-                + "      xsi:schemaLocation=\"http://www.gexf.net/1.2draft http://www.gexf.net/1.2draft/gexf.xsd\" "
+                + "<gexf xmlns=\"http://gexf.net/1.3\" "
+                + "      version=\"1.3\" "
+                + "      xsi:schemaLocation=\"http://gexf.net/1.3 http://gexf.net/1.3/gexf.xsd\" "
                 + "      xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">" + NL
                 + "<meta>" + NL
                 + "  <creator>The JGraphT Library</creator>" + NL
