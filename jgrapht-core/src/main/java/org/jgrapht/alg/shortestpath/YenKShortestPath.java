@@ -39,6 +39,11 @@ import java.util.*;
  * {@code sink} and forms the resulting list. It is possible to provide a {@link PathValidator} to
  * filter the resulting path list
  *
+ * <p>
+ * Graphs with parallel edges (multigraphs and pseudographs) are supported. A path is identified by
+ * its sequence of edges, so paths which visit the same vertices through different parallel edges
+ * are distinct and each of them counts towards $k$. Self-loops are never part of a loopless path.
+ *
  * @param <V> the graph vertex type
  * @param <E> the graph edge type
  * @author Semen Chudakov

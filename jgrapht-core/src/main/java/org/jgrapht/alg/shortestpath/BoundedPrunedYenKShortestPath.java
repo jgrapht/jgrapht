@@ -42,6 +42,12 @@ import java.util.Set;
  * regression-tested against it) but tries to perform fewer spur shortest-path computations and
  * fewer candidate materializations by deferring spur work behind <em>lower-bound certificates</em>.
  *
+ * <p>
+ * Graphs with parallel edges (multigraphs and pseudographs) are supported, directed or undirected.
+ * A path is identified by its sequence of edges, so paths which visit the same vertices through
+ * different parallel edges are distinct and each of them counts towards $k$. Self-loops are never
+ * part of a loopless path.
+ *
  * <h3>Key idea</h3>
  *
  * Standard Yen, when accepting a path $P$, eagerly enumerates every spur index of $P$, runs a
@@ -88,11 +94,14 @@ import java.util.Set;
  *
  * <h3>Exactness</h3>
  *
- * The returned path-weight sequence equals that of {@link YenKShortestPath}. Tie-breaking among
- * paths of equal weight is deterministic: a stable ordinal is attached to every candidate / task
- * push so that two equal weights are broken by insertion order, which mirrors how the standard
- * implementation eagerly inserts candidates as it accepts each path. The benchmark harness
- * verifies the path-weight sequences match exactly across many graph families.
+ * The returned path-weight sequence is the sequence of the $k$ smallest weights over all loopless
+ * paths, and therefore equals that of {@link YenKShortestPath}, including on graphs with parallel
+ * edges. Among paths of equal weight the two implementations may return different paths, or the
+ * same paths in a different order. Tie-breaking is deterministic: a stable ordinal is attached to
+ * every candidate / task push so that two equal weights are broken by insertion order. The tests
+ * compare the path-weight sequences with {@link YenKShortestPath} across many graph families and
+ * with a brute-force enumeration of all loopless paths on small random multigraphs and
+ * pseudographs.
  *
  * <h3>What this class does NOT yet claim</h3>
  *

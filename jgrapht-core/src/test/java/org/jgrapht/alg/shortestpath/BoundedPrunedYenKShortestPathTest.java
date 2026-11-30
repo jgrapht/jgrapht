@@ -22,13 +22,17 @@ import org.jgrapht.GraphPath;
 import org.jgrapht.Graphs;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.jgrapht.graph.DirectedWeightedMultigraph;
+import org.jgrapht.graph.DirectedWeightedPseudograph;
 import org.jgrapht.graph.SimpleDirectedWeightedGraph;
+import org.jgrapht.graph.WeightedMultigraph;
+import org.jgrapht.graph.WeightedPseudograph;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.HashSet;
 import java.util.Set;
@@ -476,6 +480,111 @@ public class BoundedPrunedYenKShortestPathTest
             new BoundedPrunedYenKShortestPath<>(g, new DijkstraSpurEngine<>())
                 .getPaths(0, 19, 5);
         assertEquals(1, paths.size());
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Multigraphs and pseudographs against brute force
+    // ---------------------------------------------------------------------------------------
+
+    /**
+     * Compares both engines with a brute-force enumeration of all simple paths on small random
+     * directed and undirected multigraphs and pseudographs. Small integer weights force many
+     * ties. Paths are identified by their edge lists.
+     */
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    public void testFuzzRandomMultigraphsAgainstBruteForce(boolean useAStar)
+    {
+        Random rnd = new Random(20260419L);
+        for (int caseIdx = 0; caseIdx < 2000; caseIdx++) {
+            Graph<Integer, DefaultWeightedEdge> g = randomMultigraph(rnd, caseIdx % 4);
+            int source = 0;
+            int sink = g.vertexSet().size() - 1;
+            List<Double> expected = allSimplePathWeights(g, source, sink);
+            int k = rnd.nextBoolean() ? expected.size() + 1 : rnd.nextInt(expected.size() + 1);
+            String label = "multigraph case=" + caseIdx + " k=" + k + " graph=" + g;
+
+            List<GraphPath<Integer, DefaultWeightedEdge>> paths =
+                new BoundedPrunedYenKShortestPath<>(
+                    g, useAStar ? new AStarSpurEngine<>() : new DijkstraSpurEngine<>())
+                        .getPaths(source, sink, k);
+
+            assertEqualsWeights(
+                expected.subList(0, Math.min(k, expected.size())), weights(paths), label);
+            Set<List<DefaultWeightedEdge>> edgeLists = new HashSet<>();
+            for (GraphPath<Integer, DefaultWeightedEdge> p : paths) {
+                assertEquals(
+                    p.getVertexList().size(), new HashSet<>(p.getVertexList()).size(),
+                    label + ": path is not simple");
+                assertTrue(edgeLists.add(p.getEdgeList()), label + ": duplicate path");
+            }
+        }
+    }
+
+    /**
+     * Small random graph with parallel edges; {@code type} is 0 for a directed multigraph, 1 for
+     * an undirected multigraph, 2 for a directed pseudograph and 3 for an undirected pseudograph.
+     */
+    private static Graph<Integer, DefaultWeightedEdge> randomMultigraph(Random rnd, int type)
+    {
+        Graph<Integer, DefaultWeightedEdge> g;
+        switch (type) {
+        case 0:
+            g = new DirectedWeightedMultigraph<>(DefaultWeightedEdge.class);
+            break;
+        case 1:
+            g = new WeightedMultigraph<>(DefaultWeightedEdge.class);
+            break;
+        case 2:
+            g = new DirectedWeightedPseudograph<>(DefaultWeightedEdge.class);
+            break;
+        default:
+            g = new WeightedPseudograph<>(DefaultWeightedEdge.class);
+            break;
+        }
+        int n = 2 + rnd.nextInt(6);
+        for (int i = 0; i < n; i++) {
+            g.addVertex(i);
+        }
+        int m = rnd.nextInt(19);
+        for (int i = 0; i < m; i++) {
+            int u = rnd.nextInt(n);
+            int v = rnd.nextInt(n);
+            if (u != v || g.getType().isAllowingSelfLoops()) {
+                Graphs.addEdge(g, u, v, rnd.nextInt(3));
+            }
+        }
+        return g;
+    }
+
+    /** Sorted weights of all simple source-sink paths, enumerated by a DFS over edges. */
+    private static List<Double> allSimplePathWeights(
+        Graph<Integer, DefaultWeightedEdge> g, int source, int sink)
+    {
+        List<Double> result = new ArrayList<>();
+        Set<Integer> visited = new HashSet<>();
+        visited.add(source);
+        collectSimplePathWeights(g, source, sink, 0.0, visited, result);
+        Collections.sort(result);
+        return result;
+    }
+
+    private static void collectSimplePathWeights(
+        Graph<Integer, DefaultWeightedEdge> g, int vertex, int sink, double weight,
+        Set<Integer> visited, List<Double> result)
+    {
+        if (vertex == sink) {
+            result.add(weight);
+            return;
+        }
+        for (DefaultWeightedEdge e : g.outgoingEdgesOf(vertex)) {
+            Integer next = Graphs.getOppositeVertex(g, e, vertex);
+            if (visited.add(next)) {
+                collectSimplePathWeights(
+                    g, next, sink, weight + g.getEdgeWeight(e), visited, result);
+                visited.remove(next);
+            }
+        }
     }
 
     /** Simple linear chain 0 -&gt; 1 -&gt; ... -&gt; n-1; helper used by the new tests above. */

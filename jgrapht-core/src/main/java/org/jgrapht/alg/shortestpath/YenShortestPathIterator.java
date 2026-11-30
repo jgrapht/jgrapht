@@ -52,6 +52,11 @@ import java.util.function.*;
  * building duplicated candidates.
  *
  * <p>
+ * Graphs with parallel edges (multigraphs and pseudographs) are supported. A path is identified by
+ * its sequence of edges, so paths which visit the same vertices through different parallel edges
+ * are distinct and each of them is returned. Self-loops are never part of a loopless path.
+ *
+ * <p>
  * Additionally, the algorithm supports path validation by means of {@link PathValidator}.
  *
  * @param <V> the graph vertex type
@@ -435,7 +440,9 @@ public class YenShortestPathIterator<V, E> implements Iterator<GraphPath<V, E>>
      * edges and vertices of the provided {@code path} except for the {@code sink}. Then for each
      * path in the {@code resultList} that coincides in the {@code path} until the
      * {@code pathDeviation} masks the edge between the {@code pathDeviation} and its successor in
-     * this path.
+     * this path. Two paths coincide until the {@code pathDeviation} if they traverse the same
+     * edges before it, which in a graph with parallel edges is a stronger condition than visiting
+     * the same vertices.
      *
      * @param path path to mask vertices and edges of
      * @param pathDeviation deviation vertex of the path
@@ -467,13 +474,20 @@ public class YenShortestPathIterator<V, E> implements Iterator<GraphPath<V, E>>
             List<V> resultPathVertices = resultPath.getVertexList();
             int deviationIndex = resultPathVertices.indexOf(pathDeviation);
 
-            if (deviationIndex < 0 || deviationIndex != pathDeviationIndex
-                || !equalLists(pathVertices, resultPathVertices, deviationIndex))
+            if (deviationIndex < 0 || deviationIndex != pathDeviationIndex) {
+                continue;
+            }
+
+            // the root parts are compared by edges, because in a graph with parallel edges
+            // different paths can visit the same sequence of vertices
+            List<E> resultPathEdges = resultPath.getEdgeList();
+            if (!pathEdges
+                .subList(0, deviationIndex).equals(resultPathEdges.subList(0, deviationIndex)))
             {
                 continue;
             }
 
-            maskedEdges.add(resultPath.getEdgeList().get(deviationIndex));
+            maskedEdges.add(resultPathEdges.get(deviationIndex));
         }
         return Pair.of(maskedVertices, maskedEdges);
     }
@@ -519,24 +533,6 @@ public class YenShortestPathIterator<V, E> implements Iterator<GraphPath<V, E>>
         double candidateWeight = rootPathWeight + spurPath.getWeight();
         return new GraphWalk<>(
             graph, source, sink, candidatePathVertices, candidatePathEdges, candidateWeight);
-    }
-
-    /**
-     * Checks if the lists have the same content until the {@code index} (inclusive).
-     *
-     * @param first first list
-     * @param second second list
-     * @param index position in the lists
-     * @return true iff the contents of the list are equal until the index
-     */
-    private boolean equalLists(List<V> first, List<V> second, int index)
-    {
-        for (int i = 0; i <= index; i++) {
-            if (!first.get(i).equals(second.get(i))) {
-                return false;
-            }
-        }
-        return true;
     }
 
     /**

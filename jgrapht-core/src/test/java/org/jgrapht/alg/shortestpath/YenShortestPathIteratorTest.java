@@ -433,6 +433,39 @@ public class YenShortestPathIteratorTest extends BaseKShortestPathTest
     }
 
     /**
+     * Paths which visit the same vertices through different parallel edges are distinct. Each of
+     * the two parallel edges $1 - 0$ can be followed by any of the three parallel edges $0 - 2$.
+     */
+    @Test
+    public void testParallelEdgesInRootPath()
+    {
+        Graph<Integer, DefaultWeightedEdge> graph =
+            new WeightedMultigraph<>(DefaultWeightedEdge.class);
+        Graphs.addAllVertices(graph, Arrays.asList(0, 1, 2));
+        Graphs.addEdge(graph, 1, 0, 1.0);
+        Graphs.addEdge(graph, 1, 0, 1.0);
+        Graphs.addEdge(graph, 0, 2, 1.0);
+        Graphs.addEdge(graph, 0, 2, 1.0);
+        Graphs.addEdge(graph, 0, 2, 1.0);
+        Graphs.addEdge(graph, 1, 2, 1.0);
+
+        YenShortestPathIterator<Integer, DefaultWeightedEdge> it =
+            new YenShortestPathIterator<>(graph, 1, 2);
+        Set<List<DefaultWeightedEdge>> edgeLists = new HashSet<>();
+
+        GraphPath<Integer, DefaultWeightedEdge> path = it.next();
+        assertEquals(1.0, path.getWeight(), 1e-9);
+        edgeLists.add(path.getEdgeList());
+        while (it.hasNext()) {
+            path = it.next();
+            assertEquals(2.0, path.getWeight(), 1e-9);
+            assertLooplessPath(path);
+            edgeLists.add(path.getEdgeList());
+        }
+        assertEquals(7, edgeLists.size());
+    }
+
+    /**
      * Asserts that {@code path} is loopless. More formally checks that the {@code path} has no
      * duplicate vertices.
      */
