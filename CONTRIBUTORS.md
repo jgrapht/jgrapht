@@ -186,6 +186,7 @@ JGraphT wouldn't be the library it is today without the source contributions and
 - [Ke Yang](https://github.com/lolarun)
 - [Rajatendu Dey](https://github.com/Rajatendu1)
 - [Fotis Karagiannis](https://github.com/fotis-karagiannis)
+- [Parijat Biswas](https://github.com/parijat1222q)
 
 (If we have missed your name on this list, please email us to get it fixed.)
 

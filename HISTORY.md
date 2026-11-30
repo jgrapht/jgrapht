@@ -36,6 +36,7 @@ Changes to JGraphT in each version:
     - Fixed bucket index computation, concurrency, and exception handling in `DeltaSteppingShortestPath` (contributed by Ke Yang)
     - Improved `BiconnectivityInspector` to use iteration instead of recursion (contributed by Rajatendu Dey)
     - Added `OverlappingClustering` and `EgonetGraphGenerator` (contributed by Fotis Karagiannis)
+    - Preserve edge-distinct paths in `BoundedPrunedYenKShortestPath` (contributed by Parijat Biswas)
 
 - **version 1.5.3** (10-Apr-2026)
     - Updated dependencies (contributed by Joris Kinable and Dimitrios Michail)
