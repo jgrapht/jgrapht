@@ -292,8 +292,7 @@ public class CHManyToManyShortestPaths<V, E> extends BaseManyToManyShortestPaths
         Graph<ContractionVertex<V>, ContractionEdge<E>> contractionGraph,
         ContractionVertex<V> source, Set<ContractionVertex<V>> targets)
     {
-        return ((TreeSingleSourcePathsImpl<ContractionVertex<V>, ContractionEdge<E>>) getShortestPathsTree(
-            contractionGraph, source, targets)).map;
+        return getShortestPathsTree(contractionGraph, source, targets).getDistanceAndPredecessorMap();
     }
 
     /**
