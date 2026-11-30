@@ -33,7 +33,7 @@ Changes to JGraphT in each version:
     - Fixed bug with sidetrack rest heaps in `EppsteinKShortestPath` (contributed by Nathan Chandrasekar)
     - Fixed `BiconnectivityInspector` for disconnected graphs (contributed by 陈志谦)
     - Fixed tests for unweighted graphs (contributed by Sharang Gupta)
-    - Fixed bucket index computation and exception handling in `DeltaSteppingShortestPath` (contributed by Ke Yang)
+    - Fixed bucket index computation, concurrency, and exception handling in `DeltaSteppingShortestPath` (contributed by Ke Yang)
     - Improved `BiconnectivityInspector` to use iteration instead of recursion (contributed by Rajatendu Dey)
     - Added `OverlappingClustering` and `EgonetGraphGenerator` (contributed by Fotis Karagiannis)
 
