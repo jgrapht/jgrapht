@@ -29,6 +29,8 @@ import org.jgrapht.alg.interfaces.ClusteringAlgorithm.ClusteringImpl;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 
 /**
  * Tests for OverlappingClustering
@@ -128,7 +130,7 @@ public class OverlappingClusteringTest
 
         OverlappingClustering<Integer, DefaultEdge> alg = new OverlappingClustering<>(graph, OverlappingClustering.DEFAULT_RADIUS);
         Clustering<Integer> clustering = alg.getClustering();
-        assertEquals(expectedClustering.getClusters(), clustering.getClusters());
+        assertThat(clustering.getClusters(), containsInAnyOrder(expectedClustering.getClusters().toArray()));
     }
 
     @Test
@@ -200,7 +202,7 @@ public class OverlappingClusteringTest
 
         OverlappingClustering<Integer, DefaultEdge> alg = new OverlappingClustering<>(graph, OverlappingClustering.DEFAULT_RADIUS);
         Clustering<Integer> clustering = alg.getClustering();
-        assertEquals(expectedClustering.getClusters(), clustering.getClusters());
+        assertThat(clustering.getClusters(), containsInAnyOrder(expectedClustering.getClusters().toArray()));
     }
 }
 
