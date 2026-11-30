@@ -38,6 +38,7 @@ Changes to JGraphT in each version:
     - Added `OverlappingClustering` and `EgonetGraphGenerator` (contributed by Fotis Karagiannis)
     - Fixed `BoundedPrunedYenKShortestPath` to preserve edge-distinct paths (contributed by Parijat Biswas)
     - Fixed `RadixSort` to correctly handle negative numbers (contributed by Harsh)
+    - Updated `GEXFExporter` to version 1.3 (contributed by Yash Chauhan)
 
 - **version 1.5.3** (10-Apr-2026)
     - Updated dependencies (contributed by Joris Kinable and Dimitrios Michail)
