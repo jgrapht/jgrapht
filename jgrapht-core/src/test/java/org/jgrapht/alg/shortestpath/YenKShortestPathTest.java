@@ -281,4 +281,158 @@ public class YenKShortestPathTest extends BaseKShortestPathTest
             assertEquals(weights.get(i), paths.get(i).getWeight(), 1e-9);
         }
     }
+
+    /**
+     * Paths which visit the same vertices through different parallel edges are distinct. Here the
+     * two parallel edges $1 - 0$ form two different roots for the deviations at vertex $0$, so
+     * the edge which the first root masks must not be masked for the second one.
+     */
+    @Test
+    public void testParallelEdgesInRootPath()
+    {
+        Graph<Integer, DefaultWeightedEdge> graph =
+            new WeightedMultigraph<>(DefaultWeightedEdge.class);
+        Graphs.addAllVertices(graph, Arrays.asList(0, 1, 2));
+        Graphs.addEdge(graph, 1, 0, 1.0);
+        Graphs.addEdge(graph, 1, 0, 1.0);
+        Graphs.addEdge(graph, 0, 2, 1.0);
+        Graphs.addEdge(graph, 0, 2, 1.0);
+        Graphs.addEdge(graph, 0, 2, 1.0);
+        Graphs.addEdge(graph, 1, 2, 1.0);
+
+        List<GraphPath<Integer, DefaultWeightedEdge>> paths =
+            new YenKShortestPath<>(graph).getPaths(1, 2, 22);
+
+        assertEquals(7, paths.size());
+        assertIsPrefixOfAllSimplePaths(graph, 1, 2, paths);
+    }
+
+    /**
+     * Compares the algorithm with a brute-force enumeration of all simple paths on small random
+     * directed and undirected multigraphs and pseudographs. Small integer weights are used to
+     * produce a lot of paths of equal weight.
+     */
+    @Test
+    public void testRandomMultigraphsAgainstBruteForce()
+    {
+        Random random = new Random(SEED);
+        for (int i = 0; i < 2000; i++) {
+            Graph<Integer, DefaultWeightedEdge> graph = getRandomMultigraph(random, i % 4);
+            int source = 0;
+            int sink = graph.vertexSet().size() - 1;
+            int numberOfPaths = getAllSimplePathWeights(graph, source, sink).size();
+            int k = random.nextBoolean() ? numberOfPaths + 1 : random.nextInt(numberOfPaths + 1);
+
+            List<GraphPath<Integer, DefaultWeightedEdge>> paths =
+                new YenKShortestPath<>(graph).getPaths(source, sink, k);
+
+            assertEquals(Math.min(k, numberOfPaths), paths.size(), "graph " + i + ": " + graph);
+            assertIsPrefixOfAllSimplePaths(graph, source, sink, paths);
+        }
+    }
+
+    /**
+     * Generates a small random graph which can contain parallel edges.
+     *
+     * @param random random numbers generator
+     * @param type $0$ - directed multigraph, $1$ - undirected multigraph, $2$ - directed
+     *        pseudograph, $3$ - undirected pseudograph
+     * @return generated graph
+     */
+    private static Graph<Integer, DefaultWeightedEdge> getRandomMultigraph(Random random, int type)
+    {
+        Graph<Integer, DefaultWeightedEdge> graph;
+        switch (type) {
+        case 0:
+            graph = new DirectedWeightedMultigraph<>(DefaultWeightedEdge.class);
+            break;
+        case 1:
+            graph = new WeightedMultigraph<>(DefaultWeightedEdge.class);
+            break;
+        case 2:
+            graph = new DirectedWeightedPseudograph<>(DefaultWeightedEdge.class);
+            break;
+        default:
+            graph = new WeightedPseudograph<>(DefaultWeightedEdge.class);
+            break;
+        }
+        int numberOfVertices = 2 + random.nextInt(6);
+        for (int i = 0; i < numberOfVertices; i++) {
+            graph.addVertex(i);
+        }
+        int numberOfEdges = random.nextInt(19);
+        for (int i = 0; i < numberOfEdges; i++) {
+            int u = random.nextInt(numberOfVertices);
+            int v = random.nextInt(numberOfVertices);
+            if (u != v || graph.getType().isAllowingSelfLoops()) {
+                Graphs.addEdge(graph, u, v, random.nextInt(3));
+            }
+        }
+        return graph;
+    }
+
+    /**
+     * Checks that {@code paths} are distinct simple paths between {@code source} and {@code sink}
+     * and that their weights are the smallest weights among all such paths in non-decreasing
+     * order. Paths are identified by their edges.
+     *
+     * @param graph graph
+     * @param source source vertex
+     * @param sink sink vertex
+     * @param paths paths to check
+     */
+    private static void assertIsPrefixOfAllSimplePaths(
+        Graph<Integer, DefaultWeightedEdge> graph, int source, int sink,
+        List<GraphPath<Integer, DefaultWeightedEdge>> paths)
+    {
+        List<Double> expectedWeights = getAllSimplePathWeights(graph, source, sink);
+        Set<List<DefaultWeightedEdge>> edgeLists = new HashSet<>();
+        for (int i = 0; i < paths.size(); i++) {
+            GraphPath<Integer, DefaultWeightedEdge> path = paths.get(i);
+            String message = "path " + i + " in " + graph;
+            assertEquals(expectedWeights.get(i), path.getWeight(), 1e-9, message);
+            assertEquals(
+                path.getVertexList().size(), new HashSet<>(path.getVertexList()).size(), message);
+            edgeLists.add(path.getEdgeList());
+        }
+        assertEquals(paths.size(), edgeLists.size(), "duplicate paths in " + graph);
+    }
+
+    /**
+     * Enumerates all simple paths between {@code source} and {@code sink} using a depth-first
+     * search over the edges of the {@code graph}.
+     *
+     * @param graph graph
+     * @param source source vertex
+     * @param sink sink vertex
+     * @return sorted weights of all simple paths
+     */
+    private static List<Double> getAllSimplePathWeights(
+        Graph<Integer, DefaultWeightedEdge> graph, int source, int sink)
+    {
+        List<Double> weights = new ArrayList<>();
+        Set<Integer> visited = new HashSet<>();
+        visited.add(source);
+        collectSimplePathWeights(graph, source, sink, 0.0, visited, weights);
+        Collections.sort(weights);
+        return weights;
+    }
+
+    private static void collectSimplePathWeights(
+        Graph<Integer, DefaultWeightedEdge> graph, int vertex, int sink, double weight,
+        Set<Integer> visited, List<Double> weights)
+    {
+        if (vertex == sink) {
+            weights.add(weight);
+            return;
+        }
+        for (DefaultWeightedEdge edge : graph.outgoingEdgesOf(vertex)) {
+            Integer next = Graphs.getOppositeVertex(graph, edge, vertex);
+            if (visited.add(next)) {
+                collectSimplePathWeights(
+                    graph, next, sink, weight + graph.getEdgeWeight(edge), visited, weights);
+                visited.remove(next);
+            }
+        }
+    }
 }
