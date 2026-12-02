@@ -37,6 +37,7 @@ Changes to JGraphT in each version:
     - Improved `BiconnectivityInspector` to use iteration instead of recursion (contributed by Rajatendu Dey)
     - Added `OverlappingClustering` and `EgonetGraphGenerator` (contributed by Fotis Karagiannis)
     - Fixed `BoundedPrunedYenKShortestPath` to preserve edge-distinct paths (contributed by Parijat Biswas)
+    - Fixed `YenKShortestPath` to preserve edge-distinct paths (contributed by Shai Eilat)
     - Fixed `RadixSort` to correctly handle negative numbers (contributed by Harsh)
     - Updated `GEXFExporter` to version 1.3 (contributed by Yash Chauhan)
     - Added `getDistanceAndPredecessorMap` to `SingleSourcePaths` interface (contributed by Kayokoi Zhang)
