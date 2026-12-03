@@ -120,7 +120,12 @@ implements <a href="../interfaces/KShortestPathAlgorithm.html" title="interface 
  <p>
  The implementation iterates over the existing loopless path between the <code>source</code> and the
  <code>sink</code> and forms the resulting list. It is possible to provide a <a href="PathValidator.html" title="interface in org.jgrapht.alg.shortestpath"><code>PathValidator</code></a> to
- filter the resulting path list</div>
+ filter the resulting path list
+
+ <p>
+ Graphs with parallel edges (multigraphs and pseudographs) are supported. A path is identified by
+ its sequence of edges, so paths which visit the same vertices through different parallel edges
+ are distinct and each of them counts towards $k$. Self-loops are never part of a loopless path.</div>
 <dl class="notes">
 <dt>Author:</dt>
 <dd>Semen Chudakov</dd>

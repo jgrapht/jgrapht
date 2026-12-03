@@ -130,6 +130,11 @@ implements <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base
  building duplicated candidates.
 
  <p>
+ Graphs with parallel edges (multigraphs and pseudographs) are supported. A path is identified by
+ its sequence of edges, so paths which visit the same vertices through different parallel edges
+ are distinct and each of them is returned. Self-loops are never part of a loopless path.
+
+ <p>
  Additionally, the algorithm supports path validation by means of <a href="PathValidator.html" title="interface in org.jgrapht.alg.shortestpath"><code>PathValidator</code></a>.</div>
 <dl class="notes">
 <dt>Author:</dt>
