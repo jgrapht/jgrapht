@@ -77,7 +77,7 @@ public class LeichtHolmeNewmanIndexLinkPrediction<V, E> implements LinkPredictio
         Set<V> intersection = new HashSet<>(gu);
         intersection.retainAll(gv);
 
-        return (double) intersection.size() / du * dv;
+        return (double) intersection.size() / ((double) du * dv);
     }
 
 }
