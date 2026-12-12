@@ -62,7 +62,7 @@ public class LeichtHolmeNewmanIndexLinkPredictionTest
             }
         }
 
-        double[] expected = { 3.0, 4.0, 1.0, 4.0, 0.6666666666666666, 1.3333333333333333 };
+        double[] expected = { 1.0 / 3, 1.0 / 4, 1.0 / 4, 1.0 / 4, 1.0 / 6, 1.0 / 3 };
 
         assertArrayEquals(expected, scores, 1e-9);
 
