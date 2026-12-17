@@ -18,6 +18,7 @@
 package org.jgrapht.alg.linkprediction;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.jgrapht.Graph;
@@ -66,6 +67,28 @@ public class SaltonIndexLinkPredictionTest
 
         assertArrayEquals(expected, scores, 1e-9);
 
+    }
+
+    @Test
+    public void testPredictionWithLargeDegrees()
+    {
+        // the product of the two degrees does not fit in an int
+        Graph<Integer, DefaultEdge> g = GraphTypeBuilder.undirected().weighted(false)
+            .vertexSupplier(SupplierUtil.createIntegerSupplier())
+            .edgeSupplier(SupplierUtil.DEFAULT_EDGE_SUPPLIER).buildGraph();
+
+        int n = 50_000;
+        g.addVertex(0);
+        g.addVertex(1);
+        for (int i = 2; i < n + 2; i++) {
+            g.addVertex(i);
+            g.addEdge(0, i);
+            g.addEdge(1, i);
+        }
+
+        SaltonIndexLinkPrediction<Integer, DefaultEdge> alg = new SaltonIndexLinkPrediction<>(g);
+
+        assertEquals(1.0, alg.predict(0, 1), 1e-9);
     }
 
     @Test
