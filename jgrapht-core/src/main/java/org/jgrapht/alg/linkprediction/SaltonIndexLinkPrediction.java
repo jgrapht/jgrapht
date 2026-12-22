@@ -81,7 +81,7 @@ public class SaltonIndexLinkPrediction<V, E> implements LinkPredictionAlgorithm<
         Set<V> intersection = new HashSet<>(gu);
         intersection.retainAll(gv);
 
-        return (double) intersection.size() / Math.sqrt(du * dv);
+        return (double) intersection.size() / Math.sqrt((double) du * dv);
     }
 
 }
