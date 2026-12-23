@@ -112,7 +112,7 @@ abstract class MultilevelCommunityClustering<V, E>
      * Compute the clustering. The result is cached.
      *
      * @return the clustering
-     * @throws IllegalArgumentException if an edge weight is negative or NaN
+     * @throws IllegalArgumentException if an edge weight is negative, NaN or infinite
      */
     @Override
     public Clustering<V> getClustering()

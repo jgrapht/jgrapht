@@ -121,6 +121,19 @@ public class LeidenClustering<V, E>
         return quality == Quality.CPM ? Objective.CPM : Objective.MODULARITY;
     }
 
+    /**
+     * Compute the clustering. The result is cached, thus subsequent calls return the same
+     * instance.
+     *
+     * @return the clustering
+     * @throws IllegalArgumentException if an edge weight is negative, NaN or infinite
+     */
+    @Override
+    public Clustering<V> getClustering()
+    {
+        return super.getClustering();
+    }
+
     @Override
     boolean useRefinement()
     {
