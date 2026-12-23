@@ -109,6 +109,17 @@ abstract class MultilevelCommunityClustering<V, E>
     abstract int maxIterations();
 
     /**
+     * Another iteration is kept only if it improves the quality by more than this fraction of
+     * $\max(1, |quality|)$.
+     *
+     * @return the relative tolerance
+     */
+    double tolerance()
+    {
+        return EPS;
+    }
+
+    /**
      * Compute the clustering. The result is cached.
      *
      * @return the clustering
@@ -250,7 +261,7 @@ abstract class MultilevelCommunityClustering<V, E>
             for (int iter = 0; iter < maxIterations(); iter++) {
                 int[] next = iterate(level0, comm);
                 double q = quality(level0, next);
-                if (q <= best + EPS * Math.max(1.0, Math.abs(best))) {
+                if (q <= best + tolerance() * Math.max(1.0, Math.abs(best))) {
                     break;
                 }
                 best = q;

@@ -41,9 +41,15 @@ import org.jgrapht.Graph;
  * <li><em>Aggregation</em>: the refined sub-communities become the nodes of the next aggregate
  * graph, while the non-refined communities provide its initial partition.</li>
  * </ol>
- * Iterations are repeated, starting from the previous result, until the quality no longer improves.
- * Compared to the Louvain method, the refinement step guarantees that every community is
+ * Iterations are repeated, starting from the previous result, until the quality no longer improves
+ * noticeably. Compared to the Louvain method, the refinement step is meant to keep communities
  * connected.
+ *
+ * <p>
+ * One iteration takes close to linear time in the number of edges. Iterations stop when one improves
+ * the quality by at most a relative tolerance, or after a maximum number of iterations. On a graph
+ * without community structure the quality keeps creeping up by tiny amounts, therefore a tolerance
+ * of zero can use all iterations and be many times slower than the default.
  *
  * <p>
  * Two quality functions are supported:
@@ -80,6 +86,15 @@ public class LeidenClustering<V, E>
         CPM
     }
 
+    /** Default maximum number of iterations. */
+    public static final int DEFAULT_MAX_ITERATIONS = 100;
+
+    /** Default relative tolerance below which iterations stop. */
+    public static final double DEFAULT_TOLERANCE = 1e-3;
+
+    private final int maxIterations;
+    private final double tolerance;
+
     /**
      * Create a new clustering algorithm using modularity with resolution 1.0.
      *
@@ -112,7 +127,35 @@ public class LeidenClustering<V, E>
      */
     public LeidenClustering(Graph<V, E> graph, double resolution, Random rng, Quality quality)
     {
+        this(graph, resolution, rng, quality, DEFAULT_MAX_ITERATIONS, DEFAULT_TOLERANCE);
+    }
+
+    /**
+     * Create a new clustering algorithm.
+     *
+     * @param graph the undirected graph
+     * @param resolution the resolution parameter, positive and finite
+     * @param rng the random number generator
+     * @param quality the quality function to optimize
+     * @param maxIterations the maximum number of iterations, positive
+     * @param tolerance iterations stop as soon as one improves the quality by at most
+     *        $tolerance \cdot \max(1, |quality|)$; non-negative and finite
+     * @throws IllegalArgumentException if the graph is not undirected or the resolution, the
+     *         maximum number of iterations or the tolerance is invalid
+     */
+    public LeidenClustering(
+        Graph<V, E> graph, double resolution, Random rng, Quality quality, int maxIterations,
+        double tolerance)
+    {
         super(graph, resolution, rng, toObjective(quality));
+        if (maxIterations <= 0) {
+            throw new IllegalArgumentException("Maximum number of iterations must be positive");
+        }
+        if (!(tolerance >= 0) || Double.isInfinite(tolerance)) {
+            throw new IllegalArgumentException("Tolerance must be non-negative and finite");
+        }
+        this.maxIterations = maxIterations;
+        this.tolerance = tolerance;
     }
 
     private static Objective toObjective(Quality quality)
@@ -143,6 +186,12 @@ public class LeidenClustering<V, E>
     @Override
     int maxIterations()
     {
-        return 100;
+        return maxIterations;
+    }
+
+    @Override
+    double tolerance()
+    {
+        return tolerance;
     }
 }
