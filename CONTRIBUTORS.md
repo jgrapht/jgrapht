@@ -190,6 +190,10 @@ JGraphT wouldn't be the library it is today without the source contributions and
 - [Harsh](https://github.com/Mr-KnightCLI)
 - [Yash Chauhan](https://github.com/yashdotdev13)
 - [Kayokoi Zhang](https://github.com/wozhenbang2004)
+- [Adam Bouzid](https://github.com/AdamBouzid0)
+- [Rayene Abbassi](https://github.com/Rayene365)
+- [Hanine Gharsalli](https://github.com/Hanine22)
+- [Xiangyu Mao](https://github.com/sleepwithoutawake)
 
 (If we have missed your name on this list, please email us to get it fixed.)
 

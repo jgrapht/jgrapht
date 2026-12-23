@@ -42,6 +42,7 @@ Changes to JGraphT in each version:
     - Updated `GEXFExporter` to version 1.3 (contributed by Yash Chauhan)
     - Added `getDistanceAndPredecessorMap` to `SingleSourcePaths` interface (contributed by Kayokoi Zhang)
     - Fixed error propagation in parallel algorithms (contributed by 陈志谦)
+    - Added `MultilevelCommunityClustering`, `LeidenClustering` and `LouvainClustering` (contributed by Rayene Abbassi, Hanine Gharsalli, Adam Bouzid, Xiangyu Mao, and Dimitrios Michail)
 
 - **version 1.5.3** (10-Apr-2026)
     - Updated dependencies (contributed by Joris Kinable and Dimitrios Michail)
