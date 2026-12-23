@@ -124,7 +124,9 @@ class BlossomVDualUpdater<V, E>
         for (BlossomVNode root = state.nodes[state.nodeNum].treeSiblingNext; root != null;
             root = root.treeSiblingNext)
         {
-            if (root.tree.accumulatedEps > EPS) {
+            // apply changes below EPS as well, since otherwise an edge with a tiny slack, which is
+            // left by rounding, never becomes tight
+            if (root.tree.accumulatedEps > 0) {
                 dualChange += root.tree.accumulatedEps;
                 root.tree.eps += root.tree.accumulatedEps;
             }
