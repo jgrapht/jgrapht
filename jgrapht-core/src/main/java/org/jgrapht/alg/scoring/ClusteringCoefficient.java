@@ -51,8 +51,18 @@ import java.util.*;
  * 95–116. doi:10.1007/BF02289146</i>.
  *
  * <p>
- * The running time is $O(|V| + \Delta(G)^2)$ where $|V|$ is the number of vertices and $\Delta(G)$
- * is the maximum degree of a vertex. The space complexity is $O(|V|)$.
+ * Computing the local coefficient of a vertex $v$ checks every ordered pair of its neighbors
+ * for an edge. For a simple graph with constant-time edge lookup and linear-time neighbor
+ * enumeration, this takes $O(1 + d(v)^2)$ time, where $d(v)$ is the degree of $v$.
+ *
+ * <p>
+ * Computing all local coefficients or their average takes
+ * $O(|V| + \sum_{v \in V} d(v)^2)$ time, bounded by $O(|V|(1 + \Delta(G)^2))$ for maximum
+ * degree $\Delta(G)$. The map of local scores uses $O(|V|)$ space.
+ *
+ * <p>
+ * The global coefficient is computed separately using
+ * {@link GraphMetrics#getNumberOfTriangles(Graph)}.
  *
  * @param <V> the graph vertex type
  * @param <E> the graph edge type
