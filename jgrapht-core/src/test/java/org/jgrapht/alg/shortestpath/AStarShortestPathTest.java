@@ -22,6 +22,8 @@ import org.jgrapht.alg.interfaces.*;
 import org.jgrapht.graph.*;
 import org.junit.jupiter.api.*;
 
+import java.util.*;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -101,5 +103,30 @@ public class AStarShortestPathTest extends BaseHeuristicSearchTest
 
         // shortest path from 3 to 2 is 3->0->1->2 with weight 0.9641320715228003
         assertEquals(0.9641320715228003, alg.getPath(3, 2).getWeight(), 1e-9);
+    }
+
+    /**
+     * Test that a vertex can be improved again after it was moved back from the closed list to the
+     * open list.
+     */
+    @Test
+    public void testImproveReopenedVertex()
+    {
+        Graph<Integer, DefaultWeightedEdge> g =
+            new SimpleDirectedWeightedGraph<>(DefaultWeightedEdge.class);
+        Graphs.addEdgeWithVertices(g, 0, 1, 2);
+        Graphs.addEdgeWithVertices(g, 0, 3, 6);
+        Graphs.addEdgeWithVertices(g, 1, 2, 1);
+        Graphs.addEdgeWithVertices(g, 1, 3, 3);
+        Graphs.addEdgeWithVertices(g, 2, 3, 1);
+        Graphs.addEdgeWithVertices(g, 2, 4, 6);
+        // Admissible but inconsistent. Vertex 3 is closed with distance 6, reopened with distance 5
+        // and then improved to distance 4.
+        AStarAdmissibleHeuristic<Integer> h = (s, t) -> s == 1 ? 7 : 0;
+
+        GraphPath<Integer, DefaultWeightedEdge> path = new AStarShortestPath<>(g, h).getPath(0, 4);
+
+        assertEquals(List.of(0, 1, 2, 4), path.getVertexList());
+        assertEquals(9, path.getWeight(), 1e-9);
     }
 }
