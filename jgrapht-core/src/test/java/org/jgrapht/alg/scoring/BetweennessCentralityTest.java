@@ -585,4 +585,24 @@ public class BetweennessCentralityTest
         assertEquals(scores.get(3290), 0d, 1e-9);
     }
 
+    @Test
+    public void testUndirectedPathWithZeroWeights()
+    {
+        Graph<Integer, DefaultWeightedEdge> g =
+            new WeightedPseudograph<>(DefaultWeightedEdge.class);
+        Graphs.addEdgeWithVertices(g, 0, 1, 0d);
+        Graphs.addEdgeWithVertices(g, 1, 2, 1d);
+        Graphs.addEdgeWithVertices(g, 2, 3, 0d);
+        Graphs.addEdgeWithVertices(g, 3, 4, 0d);
+        Graphs.addEdgeWithVertices(g, 2, 2, 0d); // self-loop
+
+        BetweennessCentrality<Integer, DefaultWeightedEdge> bc = new BetweennessCentrality<>(g);
+
+        assertEquals(0.0, bc.getVertexScore(0), 1e-9);
+        assertEquals(3.0, bc.getVertexScore(1), 1e-9);
+        assertEquals(4.0, bc.getVertexScore(2), 1e-9);
+        assertEquals(3.0, bc.getVertexScore(3), 1e-9);
+        assertEquals(0.0, bc.getVertexScore(4), 1e-9);
+    }
+
 }
