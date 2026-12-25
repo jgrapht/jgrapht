@@ -22,9 +22,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import org.jgrapht.Graph;
 import org.jgrapht.GraphTests;
@@ -44,6 +46,10 @@ import org.jheaps.tree.PairingHeap;
  * discussion of different variants of betweenness centrality. Note that this implementation does
  * not work for graphs which have multiple edges. Self-loops do not influence the result and are
  * thus ignored.
+ *
+ * <p>
+ * Edges of weight zero are allowed. If they lead to several shortest paths between two vertices,
+ * some of these paths might not be counted.
  *
  * <p>
  * This implementation allows the user to compute centrality contributions only from a subset of the
@@ -268,6 +274,7 @@ public class EdgeBetweennessCentrality<V, E> implements EdgeScoringAlgorithm<E, 
             Map<V, AddressableHeap.Handle<Double, V>> dist = new HashMap<>();
             Map<V, Long> sigma = new HashMap<>();
             AddressableHeap<Double, V> heap = new PairingHeap<>();
+            Set<V> settled = new HashSet<>();
 
             for (V v : graph.vertexSet()) {
                 sigma.put(v, 0l);
@@ -281,6 +288,7 @@ public class EdgeBetweennessCentrality<V, E> implements EdgeScoringAlgorithm<E, 
                 V v = vHandle.getValue();
                 double vDistance = vHandle.getKey();
                 stack.push(v);
+                settled.add(v);
 
                 for (E e : graph.outgoingEdgesOf(v)) {
                     V w = Graphs.getOppositeVertex(graph, e, v);
@@ -310,8 +318,10 @@ public class EdgeBetweennessCentrality<V, E> implements EdgeScoringAlgorithm<E, 
                         pred.put(w, new ArrayList<>());
                     }
 
-                    // path counting
-                    if (Double.compare(wHandle.getKey(), newDistance) == 0) {
+                    // path counting. If w is settled, its paths are already counted and the edge
+                    // has weight zero.
+                    if (Double.compare(wHandle.getKey(), newDistance) == 0 && !settled.contains(w))
+                    {
                         long wCounter = sigma.get(w);
                         long vCounter = sigma.get(v);
                         long sum = wCounter + vCounter;

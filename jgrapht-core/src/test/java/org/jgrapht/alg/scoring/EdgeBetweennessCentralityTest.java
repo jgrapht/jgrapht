@@ -18,12 +18,19 @@
 package org.jgrapht.alg.scoring;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Map;
 
 import org.jgrapht.Graph;
+import org.jgrapht.Graphs;
 import org.jgrapht.alg.scoring.EdgeBetweennessCentrality.OverflowStrategy;
+import org.jgrapht.generate.CompleteGraphGenerator;
 import org.jgrapht.graph.DefaultEdge;
+import org.jgrapht.graph.DefaultWeightedEdge;
+import org.jgrapht.graph.SimpleDirectedWeightedGraph;
+import org.jgrapht.graph.SimpleWeightedGraph;
 import org.jgrapht.graph.builder.GraphTypeBuilder;
 import org.jgrapht.util.SupplierUtil;
 import org.junit.jupiter.api.Test;
@@ -228,6 +235,56 @@ public class EdgeBetweennessCentralityTest
         assertEquals(16.0, ebc.getEdgeScore(edgeDF), 1e-9);
         assertEquals(1.5, ebc.getEdgeScore(edgeEG), 1e-9);
         assertEquals(5.0, ebc.getEdgeScore(edgeFG), 1e-9);
+    }
+
+    @Test
+    public void testUndirectedPathWithZeroWeights()
+    {
+        Graph<Integer, DefaultWeightedEdge> g =
+            new SimpleWeightedGraph<>(DefaultWeightedEdge.class);
+        DefaultWeightedEdge e01 = Graphs.addEdgeWithVertices(g, 0, 1, 0d);
+        DefaultWeightedEdge e12 = Graphs.addEdgeWithVertices(g, 1, 2, 1d);
+        DefaultWeightedEdge e23 = Graphs.addEdgeWithVertices(g, 2, 3, 0d);
+        DefaultWeightedEdge e34 = Graphs.addEdgeWithVertices(g, 3, 4, 0d);
+
+        Map<DefaultWeightedEdge, Double> scores = new EdgeBetweennessCentrality<>(g).getScores();
+
+        assertEquals(4.0, scores.get(e01), 1e-9);
+        assertEquals(6.0, scores.get(e12), 1e-9);
+        assertEquals(6.0, scores.get(e23), 1e-9);
+        assertEquals(4.0, scores.get(e34), 1e-9);
+    }
+
+    @Test
+    public void testDirectedCycleWithZeroWeights()
+    {
+        Graph<Integer, DefaultWeightedEdge> g =
+            new SimpleDirectedWeightedGraph<>(DefaultWeightedEdge.class);
+        Graphs.addEdgeWithVertices(g, 0, 1, 0d);
+        Graphs.addEdgeWithVertices(g, 1, 2, 0d);
+        Graphs.addEdgeWithVertices(g, 2, 0, 0d);
+
+        Map<DefaultWeightedEdge, Double> scores = new EdgeBetweennessCentrality<>(g).getScores();
+
+        for (DefaultWeightedEdge e : g.edgeSet()) {
+            assertEquals(3.0, scores.get(e), 1e-9);
+        }
+    }
+
+    @Test
+    public void testCompleteGraphWithZeroWeights()
+    {
+        Graph<Integer, DefaultWeightedEdge> g = new SimpleDirectedWeightedGraph<>(
+            SupplierUtil.createIntegerSupplier(), SupplierUtil.DEFAULT_WEIGHTED_EDGE_SUPPLIER);
+        // the largest path counter is 2^62, which still fits in a long
+        new CompleteGraphGenerator<Integer, DefaultWeightedEdge>(64).generateGraph(g);
+        g.edgeSet().forEach(e -> g.setEdgeWeight(e, 0d));
+
+        Map<DefaultWeightedEdge, Double> scores =
+            new EdgeBetweennessCentrality<>(g, OverflowStrategy.THROW_EXCEPTION_ON_OVERFLOW)
+                .getScores();
+
+        scores.values().forEach(score -> assertTrue(score >= 0d));
     }
 
 }
