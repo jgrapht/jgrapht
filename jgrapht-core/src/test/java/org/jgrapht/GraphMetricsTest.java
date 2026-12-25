@@ -225,6 +225,41 @@ public class GraphMetricsTest
     }
 
     @Test
+    public void testMultiGraphUndirectedTwoVertices()
+    {
+        Graph<Integer, DefaultEdge> graph = new Multigraph<>(DefaultEdge.class);
+        Graphs.addAllVertices(graph, Arrays.asList(0, 1));
+        graph.addEdge(0, 1);
+        assertEquals(Integer.MAX_VALUE, GraphMetrics.getGirth(graph));
+        graph.addEdge(0, 1);
+        assertEquals(2, GraphMetrics.getGirth(graph));
+    }
+
+    @Test
+    public void testMultiGraphUndirectedParallelEdgesBetweenLastVertices()
+    {
+        Graph<Integer, DefaultEdge> graph = new Multigraph<>(DefaultEdge.class);
+        Graphs.addAllVertices(graph, Arrays.asList(0, 1, 2));
+        graph.addEdge(0, 1);
+        graph.addEdge(1, 2);
+        graph.addEdge(1, 2);
+        assertEquals(2, GraphMetrics.getGirth(graph));
+    }
+
+    @Test
+    public void testMultiGraphUndirectedTriangle()
+    {
+        Graph<Integer, DefaultEdge> graph = new Multigraph<>(DefaultEdge.class);
+        Graphs.addAllVertices(graph, Arrays.asList(0, 1, 2));
+        graph.addEdge(0, 1);
+        graph.addEdge(1, 2);
+        graph.addEdge(2, 0);
+        assertEquals(3, GraphMetrics.getGirth(graph));
+        graph.addEdge(1, 2);
+        assertEquals(2, GraphMetrics.getGirth(graph));
+    }
+
+    @Test
     public void testMultiGraphDirected()
     {
         Graph<Integer, DefaultEdge> graph = new DirectedMultigraph<>(DefaultEdge.class);
