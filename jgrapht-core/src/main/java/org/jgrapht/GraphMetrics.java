@@ -303,7 +303,9 @@ public abstract class GraphMetrics
          * equal compare them of their actual value, since they are all integers".
          */
 
-        // Fix vertex order for unique comparison of vertices
+        // Fix vertex order for unique comparison of vertices. The order must not depend on object
+        // identity, since the endpoints of an edge might be equal to, but not the same instances as,
+        // the vertices in the vertex set.
         Map<V, Integer> vertexOrder =
             HashMap.newHashMap(graph.vertexSet().size());
         int k = 0;
@@ -311,8 +313,8 @@ public abstract class GraphMetrics
             vertexOrder.put(v, k++);
         }
 
-        Comparator<V> comparator = Comparator.comparingInt(graph::degreeOf)
-            .thenComparingInt(System::identityHashCode).thenComparingInt(vertexOrder::get);
+        Comparator<V> comparator =
+            Comparator.<V> comparingInt(graph::degreeOf).thenComparingInt(vertexOrder::get);
 
         vertexList.sort(comparator);
 
@@ -327,7 +329,7 @@ public abstract class GraphMetrics
             V v1 = graph.getEdgeSource(edge);
             V v2 = graph.getEdgeTarget(edge);
 
-            if (v1 == v2) {
+            if (v1.equals(v2)) {
                 continue;
             }
 
@@ -343,7 +345,7 @@ public abstract class GraphMetrics
                     V u = Graphs.getOppositeVertex(graph, e, v1);
 
                     // check if the triangle is non-trivial: u, v1, v2 are distinct vertices
-                    if (u == v1 || u == v2) {
+                    if (u.equals(v1) || u.equals(v2)) {
                         continue;
                     }
 
