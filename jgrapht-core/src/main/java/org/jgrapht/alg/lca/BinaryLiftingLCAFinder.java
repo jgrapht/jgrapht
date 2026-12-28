@@ -119,7 +119,7 @@ public class BinaryLiftingLCAFinder<V, E> implements LowestCommonAncestorAlgorit
     {
         this.graph = Objects.requireNonNull(graph, "graph cannot be null");
         this.roots = Objects.requireNonNull(roots, "roots cannot be null");
-        this.maxLevel = log2(graph.vertexSet().size());
+        this.maxLevel = 1 + log2(graph.vertexSet().size());
 
         if (this.roots.isEmpty())
             throw new IllegalArgumentException("roots cannot be empty");
