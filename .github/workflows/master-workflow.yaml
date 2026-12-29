@@ -18,10 +18,10 @@ jobs:
         os:
         - name: Windows
           tag: windows-latest
-        # - name: Ubuntu
-        #   tag: ubuntu-latest
-        - name: macOS
-          tag: macos-latest
+        - name: Ubuntu
+          tag: ubuntu-latest
+        # - name: macOS
+        #   tag: macos-latest
     name: Build (${{ matrix.os.name }})
     runs-on: ${{ matrix.os.tag }}
     steps:
