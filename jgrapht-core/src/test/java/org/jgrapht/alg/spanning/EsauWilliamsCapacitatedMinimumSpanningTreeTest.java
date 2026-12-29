@@ -29,6 +29,22 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class EsauWilliamsCapacitatedMinimumSpanningTreeTest
 {
+    /**
+     * An equal root supplied as a separate object needs no demand or partition label.
+     */
+    @Test
+    public void testEqualButDistinctRoot()
+    {
+        Graph<String, DefaultWeightedEdge> graph =
+            new DefaultUndirectedWeightedGraph<>(DefaultWeightedEdge.class);
+        DefaultWeightedEdge edge = Graphs.addEdgeWithVertices(graph, "root", "leaf");
+
+        var tree = new EsauWilliamsCapacitatedMinimumSpanningTree<>(
+            graph, new String("root"), 1.0, Map.of("leaf", 1.0), 1).getCapacitatedSpanningTree();
+
+        assertEquals(Set.of(edge), tree.getEdges());
+        assertEquals(Set.of("leaf"), tree.getLabels().keySet());
+    }
 
     /**
      * This example is presented here: http://www.pitt.edu/~dtipper/2110/CMST_example.pdf

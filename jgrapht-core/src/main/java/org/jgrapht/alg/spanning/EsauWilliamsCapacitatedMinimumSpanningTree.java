@@ -68,7 +68,7 @@ public class EsauWilliamsCapacitatedMinimumSpanningTree<V, E> extends AbstractCa
      * @param graph the graph
      * @param root the root of the CMST
      * @param capacity the capacity constraint of the CMST
-     * @param weights the weights of the vertices
+     * @param weights the demands of the non-root vertices
      * @param numberOfOperationsParameter the parameter how many best vertices are considered in the
      *        procedure
      */
@@ -130,7 +130,7 @@ public class EsauWilliamsCapacitatedMinimumSpanningTree<V, E> extends AbstractCa
          */
         int counter = 0;
         for (V v : graph.vertexSet()) {
-            if (v != root) {
+            if (!v.equals(root)) {
                 labels.put(v, counter);
                 Set<V> currentPart = new HashSet<>();
                 currentPart.add(v);

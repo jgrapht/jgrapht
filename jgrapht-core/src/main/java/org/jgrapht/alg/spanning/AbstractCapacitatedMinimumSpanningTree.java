@@ -72,7 +72,7 @@ public abstract class AbstractCapacitatedMinimumSpanningTree<V, E> implements Ca
      * @param graph the base graph to calculate the capacitated spanning tree for
      * @param root the root of the capacitated spanning tree
      * @param capacity the edge capacity constraint
-     * @param demands the demands of the vertices
+     * @param demands the demands of the non-root vertices
      */
     protected AbstractCapacitatedMinimumSpanningTree(
         Graph<V, E> graph, V root, double capacity, Map<V, Double> demands)
@@ -89,7 +89,7 @@ public abstract class AbstractCapacitatedMinimumSpanningTree<V, E> implements Ca
         this.capacity = capacity;
         this.demands = Objects.requireNonNull(demands, "Demands cannot be null");
         for (V vertex : graph.vertexSet()) {
-            if (vertex != root) {
+            if (!vertex.equals(root)) {
                 Double demand = demands.get(vertex);
                 if (demand == null) {
                     throw new IllegalArgumentException(
