@@ -75,6 +75,9 @@ public class BinaryLiftingLCAFinder<V, E> implements LowestCommonAncestorAlgorit
 
     private final Graph<V, E> graph;
     private final Set<V> roots;
+
+    // number of jump pointers per vertex; 2^maxLevel > |V|, so that the jumps can always climb from
+    // the deepest vertex up to the root
     private final int maxLevel;
 
     private Map<V, Integer> vertexMap;
