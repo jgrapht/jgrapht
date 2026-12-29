@@ -13,8 +13,7 @@ Released: April 10, 2026</p>
 
 Written by [Barak Naveh](mailto:barak_naveh@users.sourceforge.net) and Contributors
 
-(C) Copyright 2003-2026, by Barak Naveh and Contributors. All rights
-reserved.
+(C) Copyright 2003-2026, by Barak Naveh and Contributors. All rights reserved.
 
 Please address all contributions, suggestions, and inquiries to the [user mailing list](https://lists.sourceforge.net/lists/listinfo/jgrapht-users)
 
