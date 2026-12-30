@@ -54,21 +54,19 @@ public class DSVUtilsTest
     public void testUnescape()
     {
         String input1 = "nothing special in here";
-        assertEquals(input1, DSVUtils.unescapeDSV(input1, ';'));
-        assertEquals(input1, DSVUtils.unescapeDSV(input1, ','));
+        assertEquals(input1, DSVUtils.unescapeDSV(input1));
 
         String input2 = "\"foo;;;\"";
-        assertEquals("foo;;;", DSVUtils.unescapeDSV(input2, ';'));
-        assertEquals("\"foo;;;\"", DSVUtils.unescapeDSV(input2, ','));
+        assertEquals("foo;;;", DSVUtils.unescapeDSV(input2));
 
         String input3 = "\"foo\n\"";
-        assertEquals("foo\n", DSVUtils.unescapeDSV(input3, ';'));
+        assertEquals("foo\n", DSVUtils.unescapeDSV(input3));
 
         String input4 = "\"foo\rfoo\"";
-        assertEquals("foo\rfoo", DSVUtils.unescapeDSV(input4, ';'));
+        assertEquals("foo\rfoo", DSVUtils.unescapeDSV(input4));
 
         String input5 = "\"\"\"foo\"\"\n\"\"foo\"\"\"";
-        assertEquals("\"foo\"\n\"foo\"", DSVUtils.unescapeDSV(input5, ';'));
+        assertEquals("\"foo\"\n\"foo\"", DSVUtils.unescapeDSV(input5));
     }
 
 }

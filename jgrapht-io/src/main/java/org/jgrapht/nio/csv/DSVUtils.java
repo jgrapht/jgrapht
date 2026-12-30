@@ -69,35 +69,20 @@ class DSVUtils
     }
 
     /**
-     * Unescape a Delimiter-separated values string.
+     * Remove the enclosing quotes of a quoted field and replace each doubled quote with one quote.
      *
-     * @param input the input
-     * @param delimiter the delimiter
-     * @return the unescaped output
+     * @param input the input field
+     * @return the unescaped field
      */
-    public static String unescapeDSV(String input, char delimiter)
+    public static String unescapeDSV(String input)
     {
-        char[] specialChars = new char[] { delimiter, DSV_QUOTE, DSV_LF, DSV_CR };
-
-        if (input.charAt(0) != DSV_QUOTE || input.charAt(input.length() - 1) != DSV_QUOTE) {
+        if (input.length() < 2 || input.charAt(0) != DSV_QUOTE
+            || input.charAt(input.length() - 1) != DSV_QUOTE)
+        {
             return input;
         }
 
-        String noQuotes = input.subSequence(1, input.length() - 1).toString();
-
-        boolean containsSpecial = false;
-        for (int i = 0; i < specialChars.length; i++) {
-            if (noQuotes.contains(String.valueOf(specialChars[i]))) {
-                containsSpecial = true;
-                break;
-            }
-        }
-
-        if (containsSpecial) {
-            return noQuotes
-                .replaceAll(DSV_QUOTE_AS_STRING + DSV_QUOTE_AS_STRING, DSV_QUOTE_AS_STRING);
-        }
-
-        return input;
+        return input.substring(1, input.length() - 1)
+            .replace(DSV_QUOTE_AS_STRING + DSV_QUOTE_AS_STRING, DSV_QUOTE_AS_STRING);
     }
 }
