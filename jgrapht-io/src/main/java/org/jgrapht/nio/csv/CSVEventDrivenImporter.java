@@ -473,7 +473,7 @@ public class CSVEventDrivenImporter extends BaseEventDrivenImporter<String, Trip
         @Override
         public void exitStringField(CSVParser.StringFieldContext ctx)
         {
-            row.add(DSVUtils.unescapeDSV(ctx.STRING().getText(), delimiter));
+            row.add(DSVUtils.unescapeDSV(ctx.STRING().getText()));
         }
 
         @Override

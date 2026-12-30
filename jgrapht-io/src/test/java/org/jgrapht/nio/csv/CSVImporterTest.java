@@ -67,6 +67,80 @@ public class CSVImporterTest
         return g;
     }
 
+    @Test
+    public void testMixedQuotedAndUnquotedVertexIds()
+    {
+        Graph<String, DefaultEdge> graph = new DefaultDirectedGraph<>(DefaultEdge.class);
+        CSVImporter<String, DefaultEdge> importer = new CSVImporter<>(CSVFormat.EDGE_LIST);
+        importer.setVertexFactory(id -> id);
+        importer.importGraph(graph, new StringReader("\"A\",B\nA,C"));
+
+        assertEquals(Set.of("A", "B", "C"), graph.vertexSet());
+        assertTrue(graph.containsEdge("A", "B"));
+        assertTrue(graph.containsEdge("A", "C"));
+    }
+
+    @Test
+    public void testQuotedEdgeWeights()
+    {
+        Graph<String, DefaultWeightedEdge> graph =
+            new DefaultDirectedWeightedGraph<>(DefaultWeightedEdge.class);
+        CSVImporter<String, DefaultWeightedEdge> importer = new CSVImporter<>(CSVFormat.EDGE_LIST);
+        importer.setVertexFactory(id -> id);
+        importer.setParameter(CSVFormat.Parameter.EDGE_WEIGHTS, true);
+        importer.importGraph(graph, new StringReader("\"A\",\"B\",\"2.5\"\n\"B\",\"C\",\"1.5\""));
+
+        assertEquals(2, graph.edgeSet().size());
+        assertEquals(2.5, graph.getEdgeWeight(graph.getEdge("A", "B")), 1e-9);
+        assertEquals(1.5, graph.getEdgeWeight(graph.getEdge("B", "C")), 1e-9);
+    }
+
+    @Test
+    public void testQuotedMatrixEntries()
+    {
+        Graph<String, DefaultEdge> graph = new DefaultDirectedGraph<>(DefaultEdge.class);
+        CSVImporter<String, DefaultEdge> importer = new CSVImporter<>(CSVFormat.MATRIX);
+        importer.setVertexFactory(id -> id);
+        importer.importGraph(graph, new StringReader("\"0\",\"1\"\n\"0\",\"0\""));
+
+        assertEquals(1, graph.edgeSet().size());
+        assertTrue(graph.containsEdge("1", "2"));
+    }
+
+    @Test
+    public void testQuotedMatrixNodeIds()
+    {
+        Graph<String, DefaultEdge> graph = new DefaultDirectedGraph<>(DefaultEdge.class);
+        CSVImporter<String, DefaultEdge> importer = new CSVImporter<>(CSVFormat.MATRIX);
+        importer.setVertexFactory(id -> id);
+        importer.setParameter(CSVFormat.Parameter.MATRIX_FORMAT_NODEID, true);
+        importer.importGraph(graph, new StringReader(",\"A\",\"B\"\n\"A\",0,1\n\"B\",0,0"));
+
+        assertEquals(Set.of("A", "B"), graph.vertexSet());
+        assertTrue(graph.containsEdge("A", "B"));
+    }
+
+    @Test
+    public void testRoundTripVertexIdContainingQuotes()
+    {
+        Graph<String, DefaultEdge> original = new DefaultDirectedGraph<>(DefaultEdge.class);
+        original.addVertex("\"A\"");
+        original.addVertex("B");
+        original.addEdge("\"A\"", "B");
+        StringWriter writer = new StringWriter();
+        CSVExporter<String, DefaultEdge> exporter =
+            new CSVExporter<>(id -> id, CSVFormat.EDGE_LIST, ',');
+        exporter.exportGraph(original, writer);
+
+        Graph<String, DefaultEdge> graph = new DefaultDirectedGraph<>(DefaultEdge.class);
+        CSVImporter<String, DefaultEdge> importer = new CSVImporter<>(CSVFormat.EDGE_LIST);
+        importer.setVertexFactory(id -> id);
+        importer.importGraph(graph, new StringReader(writer.toString()));
+
+        assertEquals(original.vertexSet(), graph.vertexSet());
+        assertTrue(graph.containsEdge("\"A\"", "B"));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = { "", "\n", "\r\n" })
     public void testSingleEdgeRecord(String lineEnding)
