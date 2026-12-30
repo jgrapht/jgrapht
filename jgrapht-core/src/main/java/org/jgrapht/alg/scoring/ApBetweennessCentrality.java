@@ -21,10 +21,12 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Queue;
+import java.util.Set;
 
 import org.apfloat.Apfloat;
 import org.jgrapht.Graph;
@@ -61,6 +63,10 @@ import org.jheaps.tree.PairingHeap;
  *
  * This class uses arbitrary precision arithmetic (except for the execution of Dijkstra's
  * algorithm). The precision can be adjusted by the constructor parameters.
+ *
+ * <p>
+ * Edges of weight zero are allowed. If they lead to several shortest paths between two vertices,
+ * some of these paths might not be counted.
  *
  * @param <V> the graph vertex type
  * @param <E> the graph edge type
@@ -205,10 +211,14 @@ public class ApBetweennessCentrality<V, E> implements VertexScoringAlgorithm<V, 
             graph.getType().isWeighted() ? new WeightedQueue() : new UnweightedQueue();
         queue.insert(s, 0.0);
 
+        // Vertices already removed from the queue
+        Set<V> settled = new HashSet<>();
+
         // 1. compute the length and the number of shortest paths between all s to v
         while (!queue.isEmpty()) {
             V v = queue.remove();
             stack.push(v);
+            settled.add(v);
 
             for (E e : this.graph.outgoingEdgesOf(v)) {
                 V w = Graphs.getOppositeVertex(this.graph, e, v);
@@ -224,8 +234,9 @@ public class ApBetweennessCentrality<V, E> implements VertexScoringAlgorithm<V, 
                     sigma.put(w, sigma.get(v));
                     predecessors.get(w).add(v);
                 }
-                // shortest path to w via v?
-                else if (distance.get(w) == d) {
+                // shortest path to w via v? If w is settled, its paths are already counted and the
+                // edge has weight zero.
+                else if (distance.get(w) == d && !settled.contains(w)) {
                     // queue.update(w, d);
                     sigma.put(w, sigma.get(w).add(sigma.get(v)));
                     predecessors.get(w).add(v);

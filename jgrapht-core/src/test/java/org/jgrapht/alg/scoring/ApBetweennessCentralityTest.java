@@ -23,9 +23,12 @@ import java.util.Map;
 
 import org.apfloat.Apfloat;
 import org.jgrapht.Graph;
+import org.jgrapht.Graphs;
 import org.jgrapht.alg.interfaces.VertexScoringAlgorithm;
 import org.jgrapht.graph.DefaultEdge;
+import org.jgrapht.graph.DefaultWeightedEdge;
 import org.jgrapht.graph.SimpleDirectedGraph;
+import org.jgrapht.graph.WeightedPseudograph;
 import org.junit.jupiter.api.Test;
 
 public class ApBetweennessCentralityTest
@@ -47,6 +50,26 @@ public class ApBetweennessCentralityTest
         assertEquals(scores.get(10), new Apfloat("3.28e3"));
         assertEquals(scores.get(3289), new Apfloat("3.28e3"));
         assertEquals(scores.get(3290), new Apfloat("0"));
+    }
+
+    @Test
+    public void testUndirectedPathWithZeroWeights()
+    {
+        Graph<Integer, DefaultWeightedEdge> g =
+            new WeightedPseudograph<>(DefaultWeightedEdge.class);
+        Graphs.addEdgeWithVertices(g, 0, 1, 0d);
+        Graphs.addEdgeWithVertices(g, 1, 2, 1d);
+        Graphs.addEdgeWithVertices(g, 2, 3, 0d);
+        Graphs.addEdgeWithVertices(g, 3, 4, 0d);
+        Graphs.addEdgeWithVertices(g, 2, 2, 0d); // self-loop
+
+        ApBetweennessCentrality<Integer, DefaultWeightedEdge> bc = new ApBetweennessCentrality<>(g);
+
+        assertEquals(0.0, bc.getVertexScore(0).doubleValue(), 1e-9);
+        assertEquals(3.0, bc.getVertexScore(1).doubleValue(), 1e-9);
+        assertEquals(4.0, bc.getVertexScore(2).doubleValue(), 1e-9);
+        assertEquals(3.0, bc.getVertexScore(3).doubleValue(), 1e-9);
+        assertEquals(0.0, bc.getVertexScore(4).doubleValue(), 1e-9);
     }
 
 }
