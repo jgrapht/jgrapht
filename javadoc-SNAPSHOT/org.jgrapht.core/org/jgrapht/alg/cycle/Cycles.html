@@ -117,9 +117,16 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static &lt;V,<wbr>
 E&gt;&nbsp;<a href="../../GraphPath.html" title="interface in org.jgrapht">GraphPath</a><wbr>&lt;V,<wbr>E&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#simpleCycleToGraphPath(org.jgrapht.Graph,java.util.List)" class="member-name-link">simpleCycleToGraphPath</a><wbr>(<a href="../../Graph.html" title="interface in org.jgrapht">Graph</a>&lt;V,<wbr>E&gt;&nbsp;graph,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;E&gt;&nbsp;cycle)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#shortestDirectedCycleThrough(org.jgrapht.Graph,V)" class="member-name-link">shortestDirectedCycleThrough</a><wbr>(<a href="../../Graph.html" title="interface in org.jgrapht">Graph</a>&lt;V,<wbr>E&gt;&nbsp;graph,
+ V&nbsp;vertex)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Find a minimum-weight directed cycle through the given vertex.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static &lt;V,<wbr>
+E&gt;&nbsp;<a href="../../GraphPath.html" title="interface in org.jgrapht">GraphPath</a><wbr>&lt;V,<wbr>E&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#simpleCycleToGraphPath(org.jgrapht.Graph,java.util.List)" class="member-name-link">simpleCycleToGraphPath</a><wbr>(<a href="../../Graph.html" title="interface in org.jgrapht">Graph</a>&lt;V,<wbr>E&gt;&nbsp;graph,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;E&gt;&nbsp;cycle)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Transform a simple cycle from an edge set representation to a graph path.</div>
 </div>
 </div>
@@ -139,6 +146,39 @@ E&gt;&nbsp;<a href="../../GraphPath.html" title="interface in org.jgrapht">Graph
 <section class="method-details" id="method-detail">
 <h2>Method Details</h2>
 <ul class="member-list">
+<li>
+<section class="detail" id="shortestDirectedCycleThrough(org.jgrapht.Graph,V)">
+<h3 id="shortestDirectedCycleThrough(org.jgrapht.Graph,java.lang.Object)">shortestDirectedCycleThrough</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="type-parameters">&lt;V,<wbr>
+E&gt;</span>&nbsp;<span class="return-type"><a href="../../GraphPath.html" title="interface in org.jgrapht">GraphPath</a>&lt;V,<wbr>E&gt;</span>&nbsp;<span class="element-name">shortestDirectedCycleThrough</span><wbr><span class="parameters">(<a href="../../Graph.html" title="interface in org.jgrapht">Graph</a>&lt;V,<wbr>E&gt;&nbsp;graph,
+ V&nbsp;vertex)</span></div>
+<div class="block">Find a minimum-weight directed cycle through the given vertex. The cycle must contain at
+ least one edge. Self-loops and parallel edges are allowed. All edge weights must be
+ nonnegative.
+ <p>
+ Every cycle through $v$ ends with some incoming edge $(u,v)$. For each such edge we can
+ close a shortest path from $v$ to $u$ with that edge. See
+ <a href="https://courses.grainger.illinois.edu/cs374/sp2020/B/labs/lab_10_b_sol.pdf">CS 374,
+ University of Illinois, Spring 2020, Discussion 10b, problem 1</a>.
+ <p>
+ The running time is that of one single-source <a href="../shortestpath/DijkstraShortestPath.html" title="class in org.jgrapht.alg.shortestpath"><code>DijkstraShortestPath</code></a> computation
+ plus $O(\deg^-(v) + k)$ to scan the incoming edges and reconstruct the winning cycle of
+ $k$ edges.</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><code>V</code> - the graph vertex type</dd>
+<dd><code>E</code> - the graph edge type</dd>
+<dt>Parameters:</dt>
+<dd><code>graph</code> - the directed graph</dd>
+<dd><code>vertex</code> - the vertex at which the cycle starts and ends</dd>
+<dt>Returns:</dt>
+<dd>a minimum-weight cycle, or <code>null</code> if no cycle contains the vertex</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the graph is not directed, the vertex is missing or
+         a negative edge weight is encountered</dd>
+</dl>
+</section>
+</li>
 <li>
 <section class="detail" id="simpleCycleToGraphPath(org.jgrapht.Graph,java.util.List)">
 <h3>simpleCycleToGraphPath</h3>
