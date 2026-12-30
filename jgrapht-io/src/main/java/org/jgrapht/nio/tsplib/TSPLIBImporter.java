@@ -862,7 +862,7 @@ public class TSPLIBImporter<V, E> implements GraphImporter<V, E>
 
     private static String getKey(String[] keyValue)
     {
-        return keyValue[0].strip().toUpperCase();
+        return keyValue[0].strip().toUpperCase(Locale.ROOT);
     }
 
     private String getValue(String[] keyValue)
