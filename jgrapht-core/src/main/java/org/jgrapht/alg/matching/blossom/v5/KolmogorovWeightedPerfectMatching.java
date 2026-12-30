@@ -26,6 +26,7 @@ import org.jgrapht.graph.*;
 import java.util.*;
 
 import static org.jgrapht.alg.matching.blossom.v5.BlossomVOptions.DualUpdateStrategy.MULTIPLE_TREE_CONNECTED_COMPONENTS;
+import static org.jgrapht.alg.matching.blossom.v5.BlossomVOptions.DualUpdateStrategy.MULTIPLE_TREE_FIXED_DELTA;
 import static org.jgrapht.alg.matching.blossom.v5.ObjectiveSense.MAXIMIZE;
 import static org.jgrapht.alg.matching.blossom.v5.ObjectiveSense.MINIMIZE;
 
@@ -148,9 +149,12 @@ public class KolmogorovWeightedPerfectMatching<V, E> implements MatchingAlgorith
      */
     public static final double INFINITY = 1e100;
     /**
-     * Defines the threshold for throwing an exception about no perfect matching existence
+     * Defines the threshold for throwing an exception about no perfect matching existence. If no
+     * constraint bounds a dual change, there is no perfect matching, and the dual change is about
+     * {@link #INFINITY} or {@code INFINITY / 2}. The threshold has to be below both values, but
+     * above every bounded dual change, which can be as large as the edge weights require.
      */
-    public static final double NO_PERFECT_MATCHING_THRESHOLD = 1e10;
+    public static final double NO_PERFECT_MATCHING_THRESHOLD = INFINITY / 4;
     /**
      * Default options
      */
@@ -464,6 +468,11 @@ public class KolmogorovWeightedPerfectMatching<V, E> implements MatchingAlgorith
                 && dualUpdater.updateDuals(options.dualUpdateStrategy) <= 0)
             {
                 dualUpdater.updateDuals(MULTIPLE_TREE_CONNECTED_COMPONENTS);
+            }
+            if (cycleTreeNum == state.treeNum) {
+                // the connected components can keep bounding each other by small dual changes, so
+                // finish with a dual change which makes a primal operation possible
+                dualUpdater.updateDuals(MULTIPLE_TREE_FIXED_DELTA);
             }
         }
         finish();

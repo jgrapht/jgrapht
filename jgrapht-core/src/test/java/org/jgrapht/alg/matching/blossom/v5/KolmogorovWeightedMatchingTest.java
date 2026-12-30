@@ -1616,6 +1616,27 @@ public class KolmogorovWeightedMatchingTest
         test(options, edges, objectiveSense == MAXIMIZE ? maxWeight : minWeight, objectiveSense);
     }
 
+    /**
+     * Test on a path with large weights. The reduction to a perfect matching problem is always
+     * feasible.
+     */
+    @ParameterizedTest
+    @MethodSource("params")
+    public void testLargeWeights(BlossomVOptions options, ObjectiveSense objectiveSense)
+    {
+        DefaultUndirectedWeightedGraph<Integer, DefaultEdge> graph =
+            new DefaultUndirectedWeightedGraph<>(DefaultEdge.class);
+        graph.setVertexSupplier(SupplierUtil.createIntegerSupplier(4));
+        Graphs.addEdgeWithVertices(graph, 1, 2, 1e11);
+        Graphs.addEdgeWithVertices(graph, 2, 3, 2e11);
+        KolmogorovWeightedMatching<Integer, DefaultEdge> weightedMatching =
+            new KolmogorovWeightedMatching<>(graph, options, objectiveSense);
+
+        assertEquals(
+            objectiveSense == MAXIMIZE ? 2e11 : 0, weightedMatching.getMatching().getWeight());
+        assertTrue(weightedMatching.testOptimality());
+    }
+
     private void test(
         BlossomVOptions options, int[][] edges, double result, ObjectiveSense objectiveSense)
     {

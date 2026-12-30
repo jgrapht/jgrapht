@@ -22,6 +22,7 @@ import org.jgrapht.alg.interfaces.*;
 import org.jgrapht.generate.*;
 import org.jgrapht.graph.*;
 import org.jgrapht.util.*;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.*;
 
@@ -2530,6 +2531,123 @@ public class KolmogorovWeightedPerfectMatchingTest
                 new KolmogorovWeightedPerfectMatching<>(graph, options);
             perfectMatching.getMatching();
         });
+    }
+
+    /**
+     * Test on two triangles joined by a bridge, which belongs to every perfect matching. The duals
+     * have to be as large as the weight of the bridge.
+     */
+    @ParameterizedTest
+    @MethodSource("org.jgrapht.alg.matching.blossom.v5.KolmogorovWeightedMatchingTest#params")
+    public void testLargeWeightBridge(BlossomVOptions options, ObjectiveSense objectiveSense)
+    {
+        for (double weight : new double[] { 1e9, 1e10, 1e11, 1e15, 1e50, -1e11 }) {
+            double[][] edges = { { 1, 2, 0 }, { 1, 3, 0 }, { 2, 3, 0 }, { 3, 4, weight },
+                { 4, 5, 0 }, { 4, 6, 0 }, { 5, 6, 0 } };
+            KolmogorovWeightedPerfectMatching<Integer, DefaultEdge> perfectMatching =
+                new KolmogorovWeightedPerfectMatching<>(
+                    createWeightedGraph(edges), options, objectiveSense);
+
+            MatchingAlgorithm.Matching<Integer, DefaultEdge> matching =
+                perfectMatching.getMatching();
+
+            assertEquals(weight, matching.getWeight());
+            assertTrue(perfectMatching.testOptimality());
+            checkMatchingAndDualSolution(
+                matching, perfectMatching.getDualSolution(), objectiveSense);
+        }
+    }
+
+    /**
+     * Test on a graph with both small and large integer weights, on which the dual variables must
+     * not grow in steps of the smallest slack.
+     */
+    @ParameterizedTest
+    @MethodSource("org.jgrapht.alg.matching.blossom.v5.KolmogorovWeightedMatchingTest#params")
+    @Timeout(value = 10, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    public void testSmallAndLargeIntegerWeights(
+        BlossomVOptions options, ObjectiveSense objectiveSense)
+    {
+        double[][] edges = { { 0, 3, 0 }, { 0, 4, 1e10 }, { 1, 2, 0 }, { 1, 5, 0 }, { 1, 6, 0 },
+            { 1, 7, 1 }, { 2, 4, 2e10 + 5 }, { 2, 5, 0 }, { 3, 4, 2e10 }, { 4, 6, 2e10 } };
+        KolmogorovWeightedPerfectMatching<Integer, DefaultEdge> perfectMatching =
+            new KolmogorovWeightedPerfectMatching<>(
+                createWeightedGraph(edges), options, objectiveSense);
+
+        // the only perfect matching is {0, 3}, {1, 7}, {2, 5}, {4, 6}
+        assertEquals(2e10 + 1, perfectMatching.getMatching().getWeight());
+        assertTrue(perfectMatching.testOptimality());
+    }
+
+    /**
+     * Test on a graph with small fractional weights and a large weight, on which the slacks are
+     * subject to rounding.
+     */
+    @ParameterizedTest
+    @MethodSource("org.jgrapht.alg.matching.blossom.v5.KolmogorovWeightedMatchingTest#params")
+    @Timeout(value = 10, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    public void testFractionalAndLargeWeights(
+        BlossomVOptions options, ObjectiveSense objectiveSense)
+    {
+        double[][] edges =
+            { { 0, 1, 5.6 }, { 0, 2, 0 }, { 1, 2, 0.7262444444206217 }, { 2, 3, 2e10 } };
+        KolmogorovWeightedPerfectMatching<Integer, DefaultEdge> perfectMatching =
+            new KolmogorovWeightedPerfectMatching<>(
+                createWeightedGraph(edges), options, objectiveSense);
+
+        // the only perfect matching is {0, 1}, {2, 3}
+        assertEquals(2e10 + 5.6, perfectMatching.getMatching().getWeight());
+    }
+
+    /**
+     * Test on a $K_{1,3}$ with large weights, which doesn't have a perfect matching.
+     */
+    @ParameterizedTest
+    @MethodSource("org.jgrapht.alg.matching.blossom.v5.KolmogorovWeightedMatchingTest#params")
+    @Timeout(value = 10, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    public void testLargeWeightsNoPerfectMatching(
+        BlossomVOptions options, ObjectiveSense objectiveSense)
+    {
+        double[][] edges = { { 1, 2, 1e11 }, { 1, 3, 2e11 }, { 1, 4, 3e11 } };
+        KolmogorovWeightedPerfectMatching<Integer, DefaultEdge> perfectMatching =
+            new KolmogorovWeightedPerfectMatching<>(
+                createWeightedGraph(edges), options, objectiveSense);
+
+        assertThrows(IllegalArgumentException.class, perfectMatching::getMatching);
+    }
+
+    /**
+     * Test on a graph with small weights, which doesn't have a perfect matching, since 3 is the
+     * only neighbor of both 1 and 8.
+     */
+    @ParameterizedTest
+    @MethodSource("org.jgrapht.alg.matching.blossom.v5.KolmogorovWeightedMatchingTest#params")
+    @Timeout(value = 10, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    public void testSmallWeightsNoPerfectMatching(
+        BlossomVOptions options, ObjectiveSense objectiveSense)
+    {
+        double[][] edges = { { 0, 4, 0 }, { 0, 9, 0 }, { 1, 3, 0 }, { 2, 3, 0 }, { 2, 9, 1 },
+            { 3, 7, 0 }, { 3, 8, 0 }, { 4, 6, 0 }, { 4, 7, 0 }, { 5, 9, 0 } };
+        KolmogorovWeightedPerfectMatching<Integer, DefaultEdge> perfectMatching =
+            new KolmogorovWeightedPerfectMatching<>(
+                createWeightedGraph(edges), options, objectiveSense);
+
+        assertThrows(IllegalArgumentException.class, perfectMatching::getMatching);
+    }
+
+    /**
+     * Creates an undirected graph whose edge weights don't have to fit into an {@code int}
+     *
+     * @param edges array of edges with their weights
+     * @return the weighted graph
+     */
+    private static Graph<Integer, DefaultEdge> createWeightedGraph(double[][] edges)
+    {
+        Graph<Integer, DefaultEdge> graph = new DefaultUndirectedWeightedGraph<>(DefaultEdge.class);
+        for (double[] edge : edges) {
+            Graphs.addEdgeWithVertices(graph, (int) edge[0], (int) edge[1], edge[2]);
+        }
+        return graph;
     }
 
     /**
