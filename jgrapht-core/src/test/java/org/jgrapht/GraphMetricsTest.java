@@ -452,4 +452,39 @@ public class GraphMetricsTest
         assertEquals(8, GraphMetrics.getNumberOfTriangles(g));
     }
 
+    @Test
+    public void testCountTrianglesWithEqualVertexInstances()
+    {
+        // The edges are added with vertices which are equal to, but not the same instances as, the
+        // vertices of the graph. Repeat, since identity hash codes differ from run to run.
+        for (int run = 0; run < 100; run++) {
+            Graph<String, DefaultEdge> g = createGraphWithoutEdges(16);
+            g.addEdge(new String("v0"), new String("v1"));
+            g.addEdge(new String("v1"), new String("v2"));
+            g.addEdge(new String("v2"), new String("v0"));
+            assertEquals(1, GraphMetrics.getNumberOfTriangles(g));
+        }
+    }
+
+    @Test
+    public void testCountTrianglesWithEqualVertexInstancesAndSelfLoops()
+    {
+        for (int run = 0; run < 100; run++) {
+            Graph<String, DefaultEdge> g = createGraphWithoutEdges(36);
+            g.addEdge(new String("v0"), new String("v1"));
+            g.addEdge(new String("v0"), new String("v0"));
+            g.addEdge(new String("v1"), new String("v1"));
+            assertEquals(0, GraphMetrics.getNumberOfTriangles(g));
+        }
+    }
+
+    private static Graph<String, DefaultEdge> createGraphWithoutEdges(int vertices)
+    {
+        Graph<String, DefaultEdge> g = new Pseudograph<>(DefaultEdge.class);
+        for (int i = 0; i < vertices; i++) {
+            g.addVertex("v" + i);
+        }
+        return g;
+    }
+
 }
