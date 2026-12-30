@@ -75,6 +75,9 @@ public class BinaryLiftingLCAFinder<V, E> implements LowestCommonAncestorAlgorit
 
     private final Graph<V, E> graph;
     private final Set<V> roots;
+
+    // number of jump pointers per vertex; 2^maxLevel > |V|, so that the jumps can always climb from
+    // the deepest vertex up to the root
     private final int maxLevel;
 
     private Map<V, Integer> vertexMap;
@@ -119,7 +122,7 @@ public class BinaryLiftingLCAFinder<V, E> implements LowestCommonAncestorAlgorit
     {
         this.graph = Objects.requireNonNull(graph, "graph cannot be null");
         this.roots = Objects.requireNonNull(roots, "roots cannot be null");
-        this.maxLevel = log2(graph.vertexSet().size());
+        this.maxLevel = 1 + log2(graph.vertexSet().size());
 
         if (this.roots.isEmpty())
             throw new IllegalArgumentException("roots cannot be empty");

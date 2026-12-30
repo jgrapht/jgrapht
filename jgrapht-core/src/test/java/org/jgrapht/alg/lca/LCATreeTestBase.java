@@ -267,6 +267,29 @@ public abstract class LCATreeTestBase
     }
 
     @Test
+    public void testLongChainWithLeafAtRoot()
+    {
+        for (int depth = 1; depth <= 70; depth++) {
+            Graph<Integer, DefaultEdge> g = new SimpleGraph<>(DefaultEdge.class);
+            g.addVertex(0);
+            for (int i = 1; i <= depth; i++) {
+                g.addVertex(i);
+                g.addEdge(i - 1, i);
+            }
+
+            int leaf = depth + 1;
+            g.addVertex(leaf);
+            g.addEdge(0, leaf);
+
+            LowestCommonAncestorAlgorithm<Integer> lcaAlgorithm =
+                createSolver(g, Collections.singleton(0));
+
+            assertEquals(0, (int) lcaAlgorithm.getLCA(depth, leaf), "depth " + depth);
+            assertEquals(0, (int) lcaAlgorithm.getLCA(leaf, depth), "depth " + depth);
+        }
+    }
+
+    @Test
     public void testBinaryTree()
     {
         Graph<String, DefaultEdge> g = new SimpleGraph<>(DefaultEdge.class);
