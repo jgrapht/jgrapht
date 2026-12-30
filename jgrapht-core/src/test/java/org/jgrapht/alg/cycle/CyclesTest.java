@@ -24,6 +24,7 @@ import org.junit.jupiter.api.*;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -34,6 +35,64 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public class CyclesTest
 {
+    @Test
+    public void testShortestDirectedCycleThroughVertex()
+    {
+        Graph<String, DefaultWeightedEdge> graph =
+            new DirectedWeightedPseudograph<>(DefaultWeightedEdge.class);
+        Graphs.addEdgeWithVertices(graph, "a", "a", 9);
+        Graphs.addEdgeWithVertices(graph, "a", "b", 1);
+        Graphs.addEdgeWithVertices(graph, "b", "a", 5);
+        Graphs.addEdgeWithVertices(graph, "b", "c", 1);
+        Graphs.addEdgeWithVertices(graph, "c", "a", 8);
+        DefaultWeightedEdge last = Graphs.addEdgeWithVertices(graph, "c", "a", 1);
+
+        GraphPath<String, DefaultWeightedEdge> cycle =
+            Cycles.shortestDirectedCycleThrough(graph, "a");
+
+        assertEquals(List.of("a", "b", "c", "a"), cycle.getVertexList());
+        assertEquals(last, cycle.getEdgeList().get(2));
+        assertEquals(3d, cycle.getWeight());
+    }
+
+    @Test
+    public void testShortestDirectedCycleIsSelfLoop()
+    {
+        Graph<Integer, DefaultWeightedEdge> graph =
+            new DirectedWeightedPseudograph<>(DefaultWeightedEdge.class);
+        DefaultWeightedEdge loop = Graphs.addEdgeWithVertices(graph, 0, 0, 0);
+
+        GraphPath<Integer, DefaultWeightedEdge> cycle =
+            Cycles.shortestDirectedCycleThrough(graph, 0);
+
+        assertEquals(List.of(loop), cycle.getEdgeList());
+        assertEquals(0d, cycle.getWeight());
+    }
+
+    @Test
+    public void testNoDirectedCycleThroughVertex()
+    {
+        Graph<Integer, DefaultEdge> graph = new SimpleDirectedGraph<>(DefaultEdge.class);
+        Graphs.addEdgeWithVertices(graph, 0, 1);
+        Graphs.addEdgeWithVertices(graph, 1, 2);
+        Graphs.addEdgeWithVertices(graph, 2, 1);
+        Graphs.addEdgeWithVertices(graph, 3, 0);
+
+        assertNull(Cycles.shortestDirectedCycleThrough(graph, 0));
+        assertNull(Cycles.shortestDirectedCycleThrough(graph, 3));
+        assertEquals(2d, Cycles.shortestDirectedCycleThrough(graph, 1).getWeight());
+    }
+
+    @Test
+    public void testShortestDirectedCycleRejectsUndirectedGraph()
+    {
+        Graph<Integer, DefaultEdge> graph = new SimpleGraph<>(DefaultEdge.class);
+        Graphs.addEdgeWithVertices(graph, 0, 1);
+
+        assertThrows(
+            IllegalArgumentException.class, () -> Cycles.shortestDirectedCycleThrough(graph, 0));
+    }
+
     @Test
     public void testUndirected1()
     {
