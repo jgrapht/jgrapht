@@ -214,14 +214,14 @@ public class GEXFExporter<V, E> extends BaseExporter<V, E> implements GraphExpor
             throw new IllegalArgumentException("Attribute category must be one of node or edge");
         }
         if (category.equals(AttributeCategory.NODE)) {
-            if (VERTEX_RESERVED_ATTRIBUTES.contains(name.toLowerCase())) {
+            if (VERTEX_RESERVED_ATTRIBUTES.contains(name.toLowerCase(Locale.ROOT))) {
                 throw new IllegalArgumentException("Reserved vertex attribute name");
             }
             registeredVertexAttributes.put(
                 name, new AttributeDetails(
                     String.valueOf(totalVertexAttributes++), type, defaultValue, options));
         } else if (category.equals(AttributeCategory.EDGE)) {
-            if (EDGE_RESERVED_ATTRIBUTES.contains(name.toLowerCase())) {
+            if (EDGE_RESERVED_ATTRIBUTES.contains(name.toLowerCase(Locale.ROOT))) {
                 throw new IllegalArgumentException("Reserved edge attribute name");
             }
             registeredEdgeAttributes.put(
@@ -245,12 +245,12 @@ public class GEXFExporter<V, E> extends BaseExporter<V, E> implements GraphExpor
             throw new IllegalArgumentException("Attribute category must be one of node or edge");
         }
         if (category.equals(AttributeCategory.NODE)) {
-            if (VERTEX_RESERVED_ATTRIBUTES.contains(name.toLowerCase())) {
+            if (VERTEX_RESERVED_ATTRIBUTES.contains(name.toLowerCase(Locale.ROOT))) {
                 throw new IllegalArgumentException("Reserved vertex attribute name");
             }
             registeredVertexAttributes.remove(name);
         } else if (category.equals(AttributeCategory.EDGE)) {
-            if (EDGE_RESERVED_ATTRIBUTES.contains(name.toLowerCase())) {
+            if (EDGE_RESERVED_ATTRIBUTES.contains(name.toLowerCase(Locale.ROOT))) {
                 throw new IllegalArgumentException("Reserved edge attribute name");
             }
             registeredEdgeAttributes.remove(name);
