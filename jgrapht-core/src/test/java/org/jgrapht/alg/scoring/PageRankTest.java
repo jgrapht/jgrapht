@@ -188,6 +188,23 @@ public class PageRankTest
     }
 
     @Test
+    public void testZeroOutgoingWeight()
+    {
+        DirectedWeightedPseudograph<String, DefaultWeightedEdge> g =
+            new DirectedWeightedPseudograph<>(DefaultWeightedEdge.class);
+        g.addVertex("a");
+        g.addVertex("b");
+        g.setEdgeWeight(g.addEdge("a", "b"), 0.0);
+        g.setEdgeWeight(g.addEdge("b", "a"), 2.0);
+        g.setEdgeWeight(g.addEdge("b", "b"), 0.0);
+
+        // Only b can follow an edge. The score of a is redistributed uniformly.
+        PageRank<String, DefaultWeightedEdge> pr = new PageRank<>(g, 0.5, 100, 1e-12);
+        assertEquals(0.6, pr.getVertexScore("a"), 1e-10);
+        assertEquals(0.4, pr.getVertexScore("b"), 1e-10);
+    }
+
+    @Test
     public void testUnweightedGraph1()
     {
         DirectedWeightedPseudograph<String, DefaultWeightedEdge> g =

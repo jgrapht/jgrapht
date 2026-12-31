@@ -49,7 +49,8 @@ import java.util.*;
  * <p>
  * If the graph is a weighted graph, a weighted variant is used where the probability of following
  * an edge e out of node $v$ is equal to the weight of $e$ over the sum of weights of all outgoing
- * edges of $v$.
+ * edges of $v$. If the total outgoing weight is zero, the score of $v$ is distributed
+ * uniformly over all vertices, just as for a vertex with no outgoing edges.
  * </p>
  *
  * @param <V> the graph vertex type
@@ -338,7 +339,9 @@ public class PageRank<V, E> implements VertexScoringAlgorithm<V, Double>
                     double[] weights = weightsList.get(i);
                     for (int j = 0, getLength = neighbors.length; j < getLength; j++) {
                         int w = neighbors[j];
-                        contribution += dampingFactor * curScore[w] * weights[j] / weightSum[w];
+                        if (weightSum[w] != 0d) {
+                            contribution += dampingFactor * curScore[w] * weights[j] / weightSum[w];
+                        }
                     }
 
                     double vOldValue = curScore[i];
@@ -357,7 +360,7 @@ public class PageRank<V, E> implements VertexScoringAlgorithm<V, Double>
         {
             double r = 0d;
             for (int i = 0; i < totalVertices; i++) {
-                if (outDegree[i] > 0) {
+                if (isWeighted ? weightSum[i] != 0d : outDegree[i] > 0) {
                     r += (1d - dampingFactor) * curScore[i];
                 } else {
                     r += curScore[i];
