@@ -19,7 +19,9 @@ package org.jgrapht.alg.scoring;
 
 import org.jgrapht.*;
 import org.jgrapht.alg.interfaces.*;
+import org.jgrapht.generate.*;
 import org.jgrapht.graph.*;
+import org.jgrapht.util.*;
 import org.junit.jupiter.api.*;
 
 import java.util.*;
@@ -99,6 +101,51 @@ public class CorenessTest
         assertEquals(2, pr.getVertexScore("k"));
 
         assertEquals(3, pr.getDegeneracy());
+    }
+
+    @Test
+    public void testRandomGraphsAgainstDefinition()
+    {
+        Random rng = new Random(17);
+        for (int i = 0; i < 50; i++) {
+            Graph<Integer, DefaultEdge> g = new SimpleGraph<>(
+                SupplierUtil.createIntegerSupplier(), SupplierUtil.DEFAULT_EDGE_SUPPLIER, false);
+            new GnpRandomGraphGenerator<Integer, DefaultEdge>(40, rng.nextDouble() / 2, rng, false)
+                .generateGraph(g);
+
+            Coreness<Integer, DefaultEdge> coreness = new Coreness<>(g);
+            Map<Integer, Integer> expected = computeCorenessByDefinition(g);
+
+            assertEquals(expected, coreness.getScores());
+            assertEquals(Collections.max(expected.values()), coreness.getDegeneracy());
+        }
+    }
+
+    /**
+     * For each $k$, repeatedly delete all vertices of degree less than $k$. The remaining vertices
+     * have coreness at least $k$.
+     */
+    private static Map<Integer, Integer> computeCorenessByDefinition(Graph<Integer, DefaultEdge> g)
+    {
+        Map<Integer, Integer> result = new HashMap<>();
+        Graph<Integer, DefaultEdge> core = new AsSubgraph<>(g);
+        for (int k = 0; !core.vertexSet().isEmpty(); k++) {
+            List<Integer> toRemove;
+            do {
+                toRemove = new ArrayList<>();
+                for (Integer v : core.vertexSet()) {
+                    if (core.degreeOf(v) < k) {
+                        toRemove.add(v);
+                    }
+                }
+                core.removeAllVertices(toRemove);
+            } while (!toRemove.isEmpty());
+
+            for (Integer v : core.vertexSet()) {
+                result.put(v, k);
+            }
+        }
+        return result;
     }
 
     @Test
