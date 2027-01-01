@@ -123,13 +123,14 @@ public class Coreness<V, E> implements VertexScoringAlgorithm<V, Integer>
         degeneracy = 0;
 
         /*
-         * Initialize buckets
+         * Initialize buckets. Taking the first element of a HashSet which has been mostly emptied
+         * scans all its empty slots, a LinkedHashSet does this in constant time.
          */
         int n = g.vertexSet().size();
         int maxDegree = n - 1;
         Set<V>[] buckets = (Set<V>[]) Array.newInstance(Set.class, maxDegree + 1);
         for (int i = 0; i < buckets.length; i++) {
-            buckets[i] = new HashSet<>();
+            buckets[i] = new LinkedHashSet<>();
         }
 
         int minDegree = n;
