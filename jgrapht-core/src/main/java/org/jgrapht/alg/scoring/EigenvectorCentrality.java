@@ -40,8 +40,10 @@ import org.jgrapht.alg.interfaces.VertexScoringAlgorithm;
  * <a href="https://en.wikipedia.org/wiki/Power_iteration">power method</a> which stops after a
  * given number of iterations or if centrality values between two iterations do not change more than
  * a predefined value (technically, we stop when the &#x2113;<sub>2</sub> norm of the difference
- * between the current estimate and the next one drops below a given threshold). Correspondingly,
- * the result will be &#x2113;<sub>2</sub>-normalized.
+ * between the current estimate and its normalized product with the adjacency matrix drops below a
+ * given threshold). Each step averages these two vectors, as the plain power method does not
+ * converge on, for example, bipartite graphs. Correspondingly, the result will be
+ * &#x2113;<sub>2</sub>-normalized.
  * </p>
  *
  * <p>
@@ -180,10 +182,15 @@ public class EigenvectorCentrality<V, E> implements VertexScoringAlgorithm<V, Do
             // Normalize and evaluate norm
             for (final V v : iterables.vertices()) {
                 final double score = nextScores.get(v) * l2NormFactor;
-                nextScores.put(v, score);
-                final double d = scores.get(v) - score;
+                final double oldScore = scores.get(v);
+                nextScores.put(v, score + oldScore);
+                final double d = oldScore - score;
                 sumOfDiffs2 += d * d;
             }
+
+            // for unit vectors, |x + y|^2 = 4 - |x - y|^2
+            final double sumNormFactor = 1 / Math.sqrt(4 - sumOfDiffs2);
+            nextScores.replaceAll((v, sum) -> sum * sumNormFactor);
 
             // swap scores
             final Map<V, Double> tmp = scores;
