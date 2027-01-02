@@ -19,6 +19,8 @@ package org.jgrapht.nio.dimacs;
 
 import org.jgrapht.alg.util.*;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.*;
+import org.junit.jupiter.params.provider.*;
 
 import java.io.*;
 import java.util.*;
@@ -33,6 +35,22 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  */
 public class DIMACSEventDrivenImporterTest
 {
+
+    @ParameterizedTest
+    @CsvSource({ "true, true, 0, 1", "false, true, 1, 2", "true, false, 0, 2", "false, false, 1, 3" })
+    public void testReusingImporter(
+        boolean zeroBased, boolean renumber, int expectedSource, int expectedTarget)
+    {
+        DIMACSEventDrivenImporter importer =
+            new DIMACSEventDrivenImporter().zeroBasedNumbering(zeroBased).renumberVertices(renumber);
+        importer.importInput(new StringReader("p edge 3 1\ne 1 2\n"));
+
+        List<Pair<Integer, Integer>> edges = new ArrayList<>();
+        importer.addEdgeConsumer(t -> edges.add(Pair.of(t.getFirst(), t.getSecond())));
+        importer.importInput(new StringReader("p edge 3 1\ne 1 3\n"));
+
+        assertEquals(List.of(Pair.of(expectedSource, expectedTarget)), edges);
+    }
 
     /**
      * Read and parse an actual instance

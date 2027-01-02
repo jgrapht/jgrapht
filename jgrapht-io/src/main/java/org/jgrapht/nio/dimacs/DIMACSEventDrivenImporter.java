@@ -61,7 +61,7 @@ import java.util.*;
  * By default this importer recomputes node identifiers starting from $0$ as they are encountered in
  * the file. It is also possible to instruct the importer to keep the original file numbering of the
  * nodes. Additionally you can also instruct the importer to use zero-based numbering or keep the
- * original number of DIMACS which starts from one.
+ * original number of DIMACS which starts from one. Renumbering starts over for each input.
  *
  * Note: the current implementation does not fully implement the DIMACS specifications! Special
  * (rarely used) fields specified as 'Optional Descriptors' are currently not supported (ignored).
@@ -132,6 +132,7 @@ public class DIMACSEventDrivenImporter extends BaseEventDrivenImporter<Integer, 
             in = new BufferedReader(input);
         }
 
+        this.vertexMap.clear();
         if (zeroBasedNumbering) {
             this.nextId = 0;
         } else {
