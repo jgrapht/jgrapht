@@ -20,11 +20,16 @@ package org.jgrapht.alg.scoring;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.List;
+
+import org.jgrapht.Graph;
+import org.jgrapht.Graphs;
 import org.jgrapht.alg.interfaces.VertexScoringAlgorithm;
 import org.jgrapht.graph.DefaultEdge;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.jgrapht.graph.DirectedPseudograph;
 import org.jgrapht.graph.DirectedWeightedPseudograph;
+import org.jgrapht.graph.SimpleGraph;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -132,6 +137,22 @@ public class EigenvectorCentralityTest
         assertEquals(pr.getVertexScore("b"), 0.863882834704165, 0.0001);
         assertEquals(pr.getVertexScore("c"), 0.0580276877361552, 0.0001);
         assertEquals(pr.getVertexScore("d"), 0.299750298600000, 0.0001);
+    }
+
+    @Test
+    public void testBipartiteGraph()
+    {
+        Graph<String, DefaultEdge> g = new SimpleGraph<>(DefaultEdge.class);
+        for (String leaf : List.of("1", "2", "3", "4")) {
+            Graphs.addEdgeWithVertices(g, "center", leaf);
+        }
+
+        VertexScoringAlgorithm<String, Double> pr = new EigenvectorCentrality<>(g);
+
+        assertEquals(1 / Math.sqrt(2), pr.getVertexScore("center"), 0.0001);
+        for (String leaf : List.of("1", "2", "3", "4")) {
+            assertEquals(1 / Math.sqrt(8), pr.getVertexScore(leaf), 0.0001);
+        }
     }
 
     @Test
